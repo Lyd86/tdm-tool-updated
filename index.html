@@ -11,7 +11,6 @@
   <style>
     body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
     .num { font-variant-numeric: tabular-nums; }
-    /* Smooth collapsible details styling */
     details > summary { list-style: none; cursor: pointer; }
     details > summary::-webkit-details-marker { display: none; }
     details[open] .chev { transform: rotate(180deg); }
@@ -45,17 +44,13 @@
 
     <!-- Sidebar Navigation -->
     <aside class="lg:w-60 shrink-0">
-      <nav id="sidebar-nav" class="flex lg:flex-col gap-1.5 overflow-x-auto pb-2 lg:pb-0">
-        <!-- Populated by JS -->
-      </nav>
+      <nav id="sidebar-nav" class="flex lg:flex-col gap-1.5 overflow-x-auto pb-2 lg:pb-0"></nav>
     </aside>
 
     <!-- Main Content Area -->
     <main class="flex-1 min-w-0 space-y-4">
-      <!-- Pinned Editable Patient Calculator (Never loses focus on typing) -->
-      <section id="patient-card" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-        <!-- Populated once by initPatientCard() -->
-      </section>
+      <!-- Pinned Editable Patient Calculator -->
+      <section id="patient-card" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm"></section>
 
       <!-- Active Tab Content -->
       <section id="tab-content" class="space-y-4"></section>
@@ -83,66 +78,102 @@
       },
       vanco: {
         mode: 'ci',   // 'ci', 'intermittent', 'hd', 'crrt', 'sled', 'pd'
-        preHdLevel: 14,
+        ciPriorLevel: 'none', // 'none', 'lt8.7', '8.7_14.5', '14.5_27.5'
         ciLevel: 20,
         ciRate: 83,
+        preHdLevel: 14,
         intTdd: 2000,
+        intTrough: 12,
+        intTargetTrough: 15,
+        convDir: 'int_to_ci', // 'int_to_ci' | 'ci_to_int'
+        convStatus: 'therapeutic', // 'therapeutic' | 'non_therapeutic'
+        convIntTdd: 2000,
+        convIntPct: 12.5,
+        convCi24h: 2000,
+        convCiPct: 20,
+        aucSubMode: 'two_point', // 'two_point' | 'empirical'
+        aucDose: 1000,
+        aucTinf: 1.5,
+        aucTau: 12,
+        aucMic: 1.0,
+        aucC1: 28,
+        aucT1: 2.5,
+        aucC2: 12,
+        aucT2: 11.5,
+        aucTarget: 450,
+        aucNewTau: 12,
+        empDose: 1000,
+        empTinf: 1.5,
+        empTau: 12,
+        empMic: 1.0,
+        empTarget: 450,
+        crrtLevel: 16,
+        crrtDose: 750,
+        sledLevel: 15,
+        pdLevel: 14,
       },
       ip: {
         drug: 'vanco', // 'vanco', 'gent', 'amik'
         bagVol: 2,
       },
       ag: {
-        drug: 'gent',  // 'gent', 'gent_neo', 'amik', 'amik_ntm'
+        drug: 'gent',  // 'gent', 'amik', 'amik_ntm'
         dose: 300,
         peak: 8.0,
+        targetPeak: 8.0,
         trough: 0.8,
         ntmMode: 'od', // 'od', 'int', 'neb'
+        ntmDose: 900,
         ntmPeak: 35,
+        ntmTargetPeak: 40,
         ntmTrough: 1.8,
-        neoPma: 'le29',    // 'le29', '30_34', 'ge35'
-        neoPna: '0_7',     // '0_7', '8_28', 'ge29', 'ge8', 'all'
-        neoInterval: '24', // '24', '36', '48'
-        neoTrough: 1.5,
-        neoWt: 2.5,
       },
       asm: {
         drug: 'phenytoin', // 'phenytoin', 'carbamazepine', 'valproate', 'phenobarbital'
         measuredPht: 10,
         phtDose: 300,
-        cbzLevel: 8,
-        cbzPop: 'adult_mono',
-        cbzTargetCss: 6,
+        seRate: 50,        // mg/min (max 50 mg/min)
+        cbzLevel: 4.8,
+        cbzTargetCss: 6.0,
         cbzInterval: 12,
         cbzCurrentDose: 300,
-        vpaLevel: 75,
-        vpaIndication: 'seizure',
-        vpaPop: 'adult_mono',
-        vpaFormulation: 'ir',
+        vpaLevel: 42,
         vpaTargetCss: 75,
+        vpaCurrentDose: 400,
         vpaInterval: 12,
-        vpaCurrentDose: 500,
+        vpaFormulation: 'ec',
+        vpaIndication: 'seizure',
         pbLevel: 25,
+        pbCurrentDose: 90,
+        pbTargetCss: 25,
       },
       cv: {
         digoxinLevel: 1.0,
         digIndication: 'hf',
         digCurrentDose: 0.125,
         digTargetCss: 0.7,
-        theophyllineLevel: 12,
-        lithiumLevel: 0.8,
-        liIndication: 'maint',
+        theophyllineLevel: 8.5,
+        theoCurrentDose: 200,
+        theoInterval: 12,
+        theoFormulation: 'theo',
+        theoTargetCss: 12,
+        lithiumLevel: 0.5,
         liCurrentDose: 600,
         liTargetCss: 0.8,
+        liIndication: 'maint',
       },
       imm: {
-        drug: 'tacro',
-        organ: 'kidney_0_1',
-        level: 7.5,
+        drug: 'csa',
+        indication: 'kidney_lt1m',
+        level: 85,
+        currentDose: 75,
+        targetLevel: 100,
       },
       af: {
         drug: 'vori',
         level: 2.5,
+        currentDose: 200,
+        targetLevel: 3.0,
       },
       tox: {
         paracetamol: 100,
@@ -150,15 +181,11 @@
         salicylate: 25,
       },
       antidote: {
-        drug: 'nac',
         digoxinLevel: 4.0,
-        vpaLevel: 500,
+        nacRegimen: '2bag', // '2bag', '3bag'
       }
     };
 
-    // =========================================================================
-    // NAVIGATION TABS
-    // =========================================================================
     const TABS = [
       { id: 'overview', label: 'Overview & Tubes' },
       { id: 'vanco', label: 'Vancomycin & Dialysis' },
@@ -173,8 +200,31 @@
       { id: 'antidotes', label: 'Antidote Quick-Ref' },
     ];
 
+    const IMM_PRESETS = {
+      csa: [
+        { id: 'kidney_lt1m', label: 'Kidney (<1 mo)', low: 150, high: 300, unit: 'ng/mL' },
+        { id: 'kidney_gt6m', label: 'Kidney (>6 mo)', low: 75, high: 150, unit: 'ng/mL' },
+        { id: 'liver_early', label: 'Liver (Early)', low: 200, high: 300, unit: 'ng/mL' },
+      ],
+      tacro: [
+        { id: 'kidney_lt3m', label: 'Kidney (0–3 mo)', low: 8, high: 12, unit: 'ng/mL' },
+        { id: 'kidney_gt12m', label: 'Kidney (>12 mo)', low: 4, high: 7, unit: 'ng/mL' },
+        { id: 'liver_early', label: 'Liver (Early)', low: 8, high: 10, unit: 'ng/mL' },
+      ],
+      siro: [
+        { id: 'siro_std', label: 'Standard (with CNI)', low: 4, high: 8, unit: 'ng/mL' },
+        { id: 'siro_nocni', label: 'CNI-Free', low: 10, high: 15, unit: 'ng/mL' },
+      ],
+      ever: [
+        { id: 'ever_std', label: 'Standard (with CNI)', low: 3, high: 8, unit: 'ng/mL' },
+      ],
+      mpa: [
+        { id: 'mpa_std', label: 'MPA Trough (C0)', low: 1.0, high: 3.5, unit: 'mg/L' },
+      ]
+    };
+
     // =========================================================================
-    // HELPERS: FORMATTING, CRCL, IBW, SVG VISUALS
+    // HELPERS
     // =========================================================================
     function fmt(val, dp = 1) {
       return Number.isFinite(val) ? val.toFixed(dp) : '—';
@@ -194,18 +244,22 @@
       return p.scr > 0 ? ((140 - p.age) * wt * factor) / p.scr : 0;
     }
 
+    function minInfMin(d) {
+      return Math.max(60, Math.ceil(d / 10));
+    }
+
     function renderRangeBarSVG(val, min, max, low, high, unit, label) {
       const pct = x => Math.max(0, Math.min(100, ((x - min) / (max - min || 1)) * 100));
       const inRange = val >= low && val <= high;
       const dotColor = inRange ? '#0f766e' : val < low ? '#b45309' : '#be123c';
       return `
         <div class="space-y-1">
-          <div class="flex justify-between text-[11px] font-semibold">
+          <div class="flex flex-wrap justify-between text-[11px] font-semibold gap-2">
             <span class="text-slate-600">${label}</span>
-            <span class="num" style="color:${dotColor}">${fmt(val, 1)} ${unit} (${inRange ? 'In Target' : val < low ? 'Subtherapeutic' : 'Supratherapeutic'})</span>
+            <span class="num shrink-0" style="color:${dotColor}">${fmt(val, 1)} ${unit} (${inRange ? 'In Target' : val < low ? 'Subtherapeutic' : 'Supratherapeutic'})</span>
           </div>
           <svg viewBox="0 0 100 10" class="w-full h-3 rounded-full overflow-hidden bg-slate-200">
-            <rect x="${pct(low)}" y="0" width="${pct(high) - pct(low)}" height="10" fill="#99f6e4" />
+            <rect x="${pct(low)}" y="0" width="${Math.max(0, pct(high) - pct(low))}" height="10" fill="#99f6e4" />
             <circle cx="${pct(val)}" cy="5" r="3.6" fill="${dotColor}" stroke="#fff" stroke-width="1" />
           </svg>
           <div class="flex justify-between text-[10px] text-slate-400 num">
@@ -217,38 +271,6 @@
       `;
     }
 
-    function renderSimulatedGraphSVG(title, currentVal, tHalf, interval, low, high, unit, totalHrs) {
-      const w = 320, h = 110, padL = 28, padR = 10, padT = 14, padB = 20;
-      const yMax = Math.max(high * 1.4, currentVal * 1.3, 1);
-      const x = t => padL + (t / totalHrs) * (w - padL - padR);
-      const y = c => padT + (1 - Math.min(c, yMax) / yMax) * (h - padT - padB);
-      const k = Math.log(2) / Math.max(tHalf, 0.5);
-      const peak = Math.max(currentVal, high * 0.9);
-      let pts = [];
-      for (let t = 0; t <= totalHrs; t += totalHrs / 48) {
-        const phase = t % Math.max(interval, 1);
-        const c = peak * Math.exp(-k * phase);
-        pts.push(`${x(t).toFixed(1)},${y(c).toFixed(1)}`);
-      }
-      return `
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-          <div class="text-[11px] font-bold text-slate-700 mb-1">${title} <span class="font-normal text-slate-400">(Simulated t½ = ${tHalf}h)</span></div>
-          <svg viewBox="0 0 ${w} ${h}" class="w-full h-28 bg-white rounded-lg border border-slate-100">
-            <rect x="${padL}" y="${y(high)}" width="${w - padL - padR}" height="${Math.max(0, y(low) - y(high))}" fill="#ccfbf1" opacity="0.7" />
-            <polyline fill="none" stroke="#0f766e" stroke-width="2" points="${pts.join(' ')}" />
-            <line x1="${padL}" y1="${h - padB}" x2="${w - padR}" y2="${h - padB}" stroke="#cbd5e1" />
-            <text x="${padL - 4}" y="${y(high) + 3}" text-anchor="end" font-size="8" fill="#0f766e">${high}</text>
-            <text x="${padL - 4}" y="${y(low) + 3}" text-anchor="end" font-size="8" fill="#0f766e">${low}</text>
-            <text x="${padL}" y="${h - 6}" font-size="8" fill="#64748b">0h</text>
-            <text x="${w - padR}" y="${h - 6}" text-anchor="end" font-size="8" fill="#64748b">${totalHrs}h (${unit})</text>
-          </svg>
-        </div>
-      `;
-    }
-
-    // =========================================================================
-    // PATIENT CARD & SIDEBAR
-    // =========================================================================
     function updatePatientSummary() {
       const p = state.patient;
       const ibw = calcIBW();
@@ -299,8 +321,7 @@
     }
 
     function renderSidebar() {
-      const nav = document.getElementById('sidebar-nav');
-      nav.innerHTML = TABS.map(t => `
+      document.getElementById('sidebar-nav').innerHTML = TABS.map(t => `
         <button onclick="state.activeTab='${t.id}';renderSidebar();renderMain()"
           class="whitespace-nowrap text-left px-3 py-2 rounded-xl text-xs font-semibold transition ${
             state.activeTab === t.id
@@ -313,20 +334,20 @@
     }
 
     // =========================================================================
-    // TAB 1–5: OVERVIEW, VANCOMYCIN, IP, AMINOGLYCOSIDES, ASMs
+    // TAB 1: OVERVIEW & TUBES
     // =========================================================================
     function renderOverview() {
       const quickCards = [
-        { id: 'vanco', title: 'Vancomycin & Dialysis', desc: 'CI (18–25 mg/L), Intermittent, HD, CRRT, SLED, PD', badge: 'Plain 2.5 mL', color: 'teal' },
-        { id: 'ag', title: 'Aminoglycosides', desc: 'Gentamicin, Amikacin & NTM-PD protocols', badge: 'Plain 2.5 mL', color: 'sky' },
-        { id: 'asm', title: 'Antiseizure (ASMs)', desc: 'Phenytoin (Winter-Tozer), CBZ, VPA, Phenobarbitone', badge: 'Plain 2.5 mL', color: 'indigo' },
-        { id: 'cardio', title: 'Cardio (Digoxin)', desc: 'HF (0.5–0.9), AF (0.8–1.2), K⁺/Mg²⁺/Ca²⁺ risk', badge: 'Plain 2.5 mL', color: 'amber' },
-        { id: 'asthma', title: 'Asthma & Psychiatry', desc: 'Theophylline (10–20 mg/L) & Lithium (0.6–1.0)', badge: 'Plain 2.5 mL', color: 'slate' },
-        { id: 'imm', title: 'Immunosuppressants', desc: 'Organ-specific C₀ targets (Tacro, CsA, MPA, Siro, Ever)', badge: 'EDTA Tube', color: 'purple' },
-        { id: 'af', title: 'Antifungals', desc: 'Voriconazole & Posaconazole troughs', badge: 'Plain 2.5 mL', color: 'emerald' },
-        { id: 'tox', title: 'Paracetamol & Salicylate', desc: 'Rumack-Matthew line & Salicylate range', badge: 'Plain 2.5 mL', color: 'rose' },
-        { id: 'antidotes', title: 'Antidote Quick-Ref', desc: 'NAC (3-bag & 2-bag), NaHCO₃, L-Carnitine, Digoxin Fab', badge: 'Live ABW', color: 'rose' },
-        { id: 'ip', title: 'Intraperitoneal (IP)', desc: 'CAPD peritonitis estimator (ISPD / CPPH)', badge: 'CAPD', color: 'teal' },
+        { id: 'vanco', title: 'Vancomycin & Dialysis', desc: 'CI (2022), Int + AUC/MIC, HD, CRRT, SLED, PD', badge: 'Plain 2.5 mL' },
+        { id: 'ag', title: 'Aminoglycosides', desc: 'Gentamicin, Amikacin & NTM-PD [HCTM]', badge: 'Plain 2.5 mL' },
+        { id: 'asm', title: 'Antiseizure (ASMs)', desc: 'Phenytoin (SE Load), CBZ, VPA, Phenobarbitone', badge: 'Plain 2.5 mL' },
+        { id: 'cardio', title: 'Cardio (Digoxin)', desc: 'HF (0.5–0.9), AF (0.8–1.2)', badge: 'Plain 2.5 mL' },
+        { id: 'asthma', title: 'Asthma & Psychiatry', desc: 'Theophylline (10–20) & Lithium (0.6–1.2)', badge: 'Plain 2.5 mL' },
+        { id: 'imm', title: 'Immunosuppressants', desc: 'Organ-specific C₀ targets (Tacro, CsA, MPA...)', badge: 'EDTA Tube' },
+        { id: 'af', title: 'Antifungals', desc: 'Voriconazole & Posaconazole troughs', badge: 'Plain 2.5 mL' },
+        { id: 'tox', title: 'Paracetamol & Salicylate', desc: 'Rumack-Matthew & Salicylate range', badge: 'Plain 2.5 mL' },
+        { id: 'antidotes', title: 'Antidote Quick-Ref', desc: 'IV NAC (2-Bag / 3-Bag) live ABW calculator', badge: 'Live ABW' },
+        { id: 'ip', title: 'Intraperitoneal (IP)', desc: 'CAPD peritonitis estimator', badge: 'CAPD' },
       ];
       return `
         <div class="space-y-4 text-[11px]">
@@ -349,110 +370,45 @@
             </div>
           </div>
 
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
-            <h2 class="text-sm font-bold text-slate-900">Specimen Tubes, Volumes &amp; Sampling Timing (HCTM / CPPH 3rd Ed)</h2>
-            <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse">
-                <thead>
-                  <tr class="border-b border-slate-200 text-slate-500">
-                    <th class="py-2 pr-3 font-semibold">Drug Class / Analyte</th>
-                    <th class="py-2 pr-3 font-semibold">Tube &amp; Volume</th>
-                    <th class="py-2 pr-3 font-semibold">Sampling Time</th>
-                    <th class="py-2 font-semibold">Key Target Range</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100 text-slate-700">
-                  <tr>
-                    <td class="py-2 pr-3 font-semibold">Vancomycin (CI / Int / HD)</td>
-                    <td class="py-2 pr-3">Plain / Gel (2.5–3 mL)</td>
-                    <td class="py-2 pr-3">CI: random ≥24h &bull; Int: pre-dose</td>
-                    <td class="py-2 num">CI: 18–25 &bull; Int: 10–20 mg/L</td>
-                  </tr>
-                  <tr>
-                    <td class="py-2 pr-3 font-semibold">Gentamicin / Amikacin</td>
-                    <td class="py-2 pr-3">Plain / Gel (2.5–3 mL)</td>
-                    <td class="py-2 pr-3">Peak 30 min post-inf &bull; Trough pre-dose</td>
-                    <td class="py-2 num">Gent trough &lt;1 &bull; Amik &lt;4–5 mg/L</td>
-                  </tr>
-                  <tr>
-                    <td class="py-2 pr-3 font-semibold">Phenytoin / CBZ / VPA / PB</td>
-                    <td class="py-2 pr-3">Plain / Gel (2.5–3 mL)</td>
-                    <td class="py-2 pr-3">Trough 0–30 min pre-dose at SS</td>
-                    <td class="py-2 num">PHT: 10–20 &bull; VPA: 50–100 mg/L</td>
-                  </tr>
-                  <tr>
-                    <td class="py-2 pr-3 font-semibold">Digoxin</td>
-                    <td class="py-2 pr-3">Plain / Gel (2.5 mL)</td>
-                    <td class="py-2 pr-3">≥6–8 hrs post-dose (SS 5–7d)</td>
-                    <td class="py-2 num">HF: 0.5–0.9 &bull; AF: 0.8–1.2 µg/L</td>
-                  </tr>
-                  <tr>
-                    <td class="py-2 pr-3 font-semibold">Theophylline / Lithium</td>
-                    <td class="py-2 pr-3">Plain / Gel (2.5 mL)</td>
-                    <td class="py-2 pr-3">Theo: pre-dose (SR 4–8h) &bull; Li: 12h post</td>
-                    <td class="py-2 num">Theo: 10–20 mg/L &bull; Li: 0.6–1.0 mmol/L</td>
-                  </tr>
-                  <tr>
-                    <td class="py-2 pr-3 font-semibold">Tacro / CsA / Siro / Ever / MPA</td>
-                    <td class="py-2 pr-3"><span class="px-1.5 py-0.5 rounded bg-purple-100 text-purple-900 font-semibold">EDTA (2.5–3 mL)</span></td>
-                    <td class="py-2 pr-3">C₀ trough 0–30 min pre-dose</td>
-                    <td class="py-2">Organ &amp; post-transplant specific</td>
-                  </tr>
-                  <tr>
-                    <td class="py-2 pr-3 font-semibold">Voriconazole / Posaconazole</td>
-                    <td class="py-2 pr-3">Plain / Gel (2.5–3 mL)</td>
-                    <td class="py-2 pr-3">Day 5–7 pre-dose trough</td>
-                    <td class="py-2 num">Vori: 1.0–5.5 &bull; Posa: &gt;0.7–1.0 mg/L</td>
-                  </tr>
-                  <tr>
-                    <td class="py-2 pr-3 font-semibold">Paracetamol / Salicylate</td>
-                    <td class="py-2 pr-3">Plain / Gel (2.5–3 mL)</td>
-                    <td class="py-2 pr-3">PCM: ≥4h post-ingestion</td>
-                    <td class="py-2 num">Salicylate &lt;30 mg/dL</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div class="p-3.5 rounded-xl bg-teal-50 border border-teal-200">
-              <div class="font-bold text-teal-900">Key Sampling Principles</div>
-              <p class="text-slate-700 mt-1">Always document exact <strong>last dose time</strong>, <strong>infusion duration</strong>, and <strong>blood draw time</strong>. Draw troughs 0–30 min pre-dose at steady state (4–5 half-lives).</p>
+              <div class="font-bold text-teal-900">IV Sampling Site Precautions</div>
+              <p class="text-slate-700 mt-1">Draw TDM samples from the <strong>opposite arm</strong> to the infusion site. Avoid drawing from chemoports/central lines used for drug infusion to prevent falsely elevated results due to drug adsorption.</p>
             </div>
             <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200">
-              <div class="font-bold text-amber-950">Electrolyte &amp; Organ Check</div>
-              <p class="text-slate-700 mt-1">Always check <strong>SCr/eGFR</strong> (renal clearance), <strong>Albumin</strong> (phenytoin Winter-Tozer correction), and <strong>K⁺ / Mg²⁺ / Ca²⁺</strong> (digoxin toxicity risk).</p>
+              <div class="font-bold text-amber-950">Weekend / After-5 PM Booking</div>
+              <p class="text-slate-700 mt-1">For urgent TDM requests after 5:00 PM or on weekends/public holidays, please contact on-call pharmacy / lab booking via <strong>ext. 5560</strong>.</p>
             </div>
           </div>
         </div>
       `;
     }
 
+    // =========================================================================
+    // TAB 2: VANCOMYCIN & DIALYSIS
+    // =========================================================================
     function renderVanco() {
       const v = state.vanco;
       const wt = state.patient.abw;
       const crcl = calcCrCl();
       const modes = [
         { id: 'ci', label: 'Continuous Infusion' },
-        { id: 'intermittent', label: 'Intermittent' },
+        { id: 'intermittent', label: 'Intermittent + AUC/MIC' },
         { id: 'hd', label: 'Haemodialysis (HD)' },
         { id: 'crrt', label: 'CRRT' },
         { id: 'sled', label: 'SLED' },
         { id: 'pd', label: 'PD' },
       ];
-      const postHdExp = v.preHdLevel * 0.5;
-      const hd48Raw = Math.max(0, (25 - postHdExp) * 0.7 * wt);
-      const hd48Round = Math.round(hd48Raw / 50) * 50;
-      const hd72Raw = Math.max(0, (25 - postHdExp + 3) * 0.7 * wt);
-      const hd72Round = Math.round(hd72Raw / 50) * 50;
 
-      // HCTM GICU Continuous Infusion Protocol (Ed. 1 Feb 2022) — Live Calculations
+      // CI Loading Dose
       let ciLoadText = 'Consult pharmacist (<50 kg or >100 kg)';
       if (wt >= 50 && wt <= 64) ciLoadText = '1000 mg (100 mL central / 200 mL peripheral NS/D5%) over 2 hrs';
       else if (wt >= 65 && wt <= 85) ciLoadText = '1500 mg (150 mL central / 300 mL peripheral NS/D5%) over 3 hrs';
       else if (wt >= 86 && wt <= 100) ciLoadText = '2000 mg (200 mL central / 400 mL peripheral NS/D5%) over 4 hrs';
+      if (v.ciPriorLevel === '8.7_14.5') ciLoadText = '500 mg in 100 mL D5% over 1 hr (prior level 8.7–14.5 mg/L)';
+      else if (v.ciPriorLevel === '14.5_27.5') ciLoadText = 'DO NOT LOAD — proceed directly to maintenance CI (prior level 14.5–27.5 mg/L)';
 
+      // CI Maintenance Dose
       let ciMaint = { dose: 'Consult Pharmacist', central: '—', periph: '—', rate: 'Intermittent / CVVH' };
       if (crcl >= 20 && crcl < 30) ciMaint = { dose: '500 mg/day', central: '100 mL (4.2 mL/hr)', periph: '200 mL (8.4 mL/hr)', rate: '20 mg/hr' };
       else if (crcl >= 30 && crcl < 40) ciMaint = { dose: '750 mg/day', central: '100 mL (4.2 mL/hr)', periph: '200 mL (8.4 mL/hr)', rate: '32 mg/hr' };
@@ -463,34 +419,76 @@
 
       const newRateRaw = v.ciLevel > 0 ? (v.ciRate * 24.6) / v.ciLevel : 0;
       const newRateRound = Math.max(0, Math.floor(newRateRaw / 5) * 5);
-      let ciActionTitle = 'No change', ciActionDetail = 'Repeat random level in 48 hours.', ciActionCls = 'bg-teal-50 border-teal-200 text-teal-900';
+      let ciActionTitle = 'Within Target (>17.4 to 27.5 mg/L) — No change', ciActionDetail = 'Repeat random level in 48 hours.', ciActionCls = 'bg-teal-50 border-teal-200 text-teal-900';
       if (v.ciLevel < 14.5) {
         ciActionTitle = 'Subtherapeutic (<14.5 mg/L)';
         ciActionDetail = 'Repeat random level during day shift and reassess.';
         ciActionCls = 'bg-amber-50 border-amber-200 text-amber-950';
       } else if (v.ciLevel <= 17.4) {
         ciActionTitle = 'Increase infusion rate proportionally to target 24.6 mg/L';
-        ciActionDetail = `New rate: ${v.ciRate} × 24.6 ÷ ${fmt(v.ciLevel,1)} = ${fmt(newRateRaw,0)} mg/hr → round DOWN to nearest 5 mg/hr: <strong>${newRateRound} mg/hr</strong>. Repeat random level in 18–24 hrs.`;
+        ciActionDetail = `New rate: ${v.ciRate} × 24.6 ÷ ${fmt(v.ciLevel,1)} = ${fmt(newRateRaw,0)} → round DOWN: <strong>${newRateRound} mg/hr</strong>. Repeat in 18–24 hrs.`;
         ciActionCls = 'bg-amber-50 border-amber-200 text-amber-950';
-      } else if (v.ciLevel <= 27.5) {
-        ciActionTitle = 'Within Target (>17.4 to 27.5 mg/L) — No change';
-        ciActionDetail = 'Repeat random level in 48 hours (notify day-shift pharmacy for follow-up).';
-      } else if (v.ciLevel <= 30.4) {
+      } else if (v.ciLevel > 27.5 && v.ciLevel <= 30.4) {
         ciActionTitle = 'Hold infusion for 2 hours, then decrease rate';
-        ciActionDetail = `New rate: ${v.ciRate} × 24.6 ÷ ${fmt(v.ciLevel,1)} = ${fmt(newRateRaw,0)} mg/hr → round DOWN to nearest 5 mg/hr: <strong>${newRateRound} mg/hr</strong>. Repeat random level in 18–24 hrs.`;
+        ciActionDetail = `New rate: ${v.ciRate} × 24.6 ÷ ${fmt(v.ciLevel,1)} = ${fmt(newRateRaw,0)} → round DOWN: <strong>${newRateRound} mg/hr</strong>. Repeat in 18–24 hrs.`;
         ciActionCls = 'bg-rose-50 border-rose-200 text-rose-950';
-      } else if (v.ciLevel <= 37.7) {
+      } else if (v.ciLevel > 30.4 && v.ciLevel <= 37.7) {
         ciActionTitle = 'Hold infusion for 4 hours, then decrease rate';
-        ciActionDetail = `New rate: ${v.ciRate} × 24.6 ÷ ${fmt(v.ciLevel,1)} = ${fmt(newRateRaw,0)} mg/hr → round DOWN to nearest 5 mg/hr: <strong>${newRateRound} mg/hr</strong>. Repeat random level in 18–24 hrs.`;
+        ciActionDetail = `New rate: ${v.ciRate} × 24.6 ÷ ${fmt(v.ciLevel,1)} = ${fmt(newRateRaw,0)} → round DOWN: <strong>${newRateRound} mg/hr</strong>. Repeat in 18–24 hrs.`;
         ciActionCls = 'bg-rose-50 border-rose-200 text-rose-950';
-      } else {
+      } else if (v.ciLevel > 37.7) {
         ciActionTitle = 'Hold infusion for 6–12 hours (>37.7 mg/L)';
-        ciActionDetail = 'Repeat random level in 6–12 hours (aim for day-shift result for proper follow-up).';
+        ciActionDetail = 'Repeat random level in 6–12 hours (aim for day-shift result).';
         ciActionCls = 'bg-rose-50 border-rose-300 text-rose-950';
       }
 
-      const convFromIntRaw = v.intTdd * 0.875; // ~10-15% reduction
-      const convFromInt = Math.round(convFromIntRaw / 250) * 250;
+      const convFromInt = Math.round((v.intTdd * 0.875) / 250) * 250;
+      const intToCiExact = v.convIntTdd * (1 - v.convIntPct / 100);
+      const intToCiRound = Math.round(intToCiExact / 250) * 250;
+      const intToCiRate = intToCiRound / 24;
+
+      const ciToIntExact = v.convCi24h * (1 + v.convCiPct / 100);
+      const ciWardMap = [
+        { icu: 1000, ward: '750 mg BD', tdd: 1500 },
+        { icu: 1500, ward: '1000 mg BD', tdd: 2000 },
+        { icu: 2000, ward: '750 mg TDS', tdd: 2250 },
+        { icu: 2500, ward: '1000 mg TDS', tdd: 3000 },
+        { icu: 3000, ward: '850 mg QID', tdd: 3400 },
+      ];
+      const matchedWard = ciWardMap.find(r => r.icu === Number(v.convCi24h));
+
+      // Intermittent Two-Point AUC/MIC
+      const tpValid = v.aucC1 > 0 && v.aucC2 > 0 && v.aucC1 > v.aucC2 && v.aucT2 > v.aucT1 && v.aucTinf > 0 && v.aucTau > v.aucTinf && v.aucMic > 0;
+      const ke = tpValid ? Math.log(v.aucC1 / v.aucC2) / (v.aucT2 - v.aucT1) : 0;
+      const tHalf = ke > 0 ? Math.log(2) / ke : 0;
+      const cMaxSs = tpValid ? v.aucC1 * Math.exp(ke * (v.aucT1 - v.aucTinf)) : 0;
+      const cMinSs = tpValid ? v.aucC2 * Math.exp(-ke * (v.aucTau - v.aucT2)) : 0;
+      const denomVd = tpValid ? ke * (cMaxSs - cMinSs * Math.exp(-ke * v.aucTinf)) : 0;
+      const vdL = (tpValid && denomVd > 0) ? (v.aucDose / v.aucTinf) * (1 - Math.exp(-ke * v.aucTinf)) / denomVd : 0;
+      const clLhr = ke * vdL;
+      const aucTau = tpValid ? (v.aucTinf * (cMaxSs + cMinSs) / 2) + ((cMaxSs - cMinSs) / ke) : 0;
+      const auc24 = tpValid ? aucTau * (24 / v.aucTau) : 0;
+      const aucMic = tpValid ? auc24 / v.aucMic : 0;
+      const newDoseRound = (tpValid && clLhr > 0) ? Math.max(250, Math.round((((v.aucTarget * v.aucMic * clLhr * v.aucNewTau) / 24)) / 250) * 250) : 0;
+      const predCmax = (tpValid && vdL > 0 && ke > 0) ? (newDoseRound / v.aucTinf) * (1 - Math.exp(-ke * v.aucTinf)) / (ke * vdL * (1 - Math.exp(-ke * v.aucNewTau))) : 0;
+      const predCmin = tpValid ? predCmax * Math.exp(-ke * (v.aucNewTau - v.aucTinf)) : 0;
+      const predAucMic = tpValid ? (((v.aucTinf * (predCmax + predCmin) / 2) + ((predCmax - predCmin) / ke)) * (24 / v.aucNewTau)) / v.aucMic : 0;
+
+      // Intermittent Empirical Pop PK
+      const empCl = 0.041 * crcl + 0.22;
+      const empVd = 0.7 * wt;
+      const empKe = empVd > 0 ? empCl / empVd : 0;
+      const empThalf = empKe > 0 ? Math.log(2) / empKe : 0;
+      const empAuc24 = empCl > 0 ? ((v.empDose * 24) / v.empTau) / empCl : 0;
+      const empAucMic = v.empMic > 0 ? empAuc24 / v.empMic : 0;
+      const empPredCmax = (empVd > 0 && empKe > 0) ? (v.empDose / v.empTinf) * (1 - Math.exp(-empKe * v.empTinf)) / (empKe * empVd * (1 - Math.exp(-empKe * v.empTau))) : 0;
+      const empPredCmin = empPredCmax * Math.exp(-empKe * Math.max(0, v.empTau - v.empTinf));
+      const empSuggestedDose = Math.max(250, Math.round((((v.empTarget * v.empMic * empCl * v.empTau) / 24)) / 250) * 250);
+
+      // HD (ESRF)
+      const postHdExp = v.preHdLevel * 0.5;
+      const hd48Round = Math.round(Math.max(0, (25 - postHdExp) * 0.7 * wt) / 50) * 50;
+      const hd72Round = Math.round(Math.max(0, (25 - postHdExp + 3) * 0.7 * wt) / 50) * 50;
 
       return `
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4 text-[11px]">
@@ -500,953 +498,895 @@
               ${modes.map(m => `<button onclick="state.vanco.mode='${m.id}';renderMain()" class="px-2.5 py-1.5 rounded-xl font-bold ${v.mode===m.id?'bg-teal-700 text-white':'bg-slate-100 text-slate-700'}">${m.label}</button>`).join('')}
             </div>
           </div>
+
           <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
             ${v.mode === 'ci' ? `
               <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
                 <div>
                   <h3 class="text-xs font-extrabold text-teal-950">HCTM GICU Vancomycin Continuous Infusion Protocol (Ed. 1 Feb 2022)</h3>
-                  <p class="text-[10px] text-slate-600">ICU patients only (switch to intermittent once transferred out) &bull; Central line or dedicated peripheral line with daily inspection.</p>
+                  <p class="text-[10px] text-slate-600">ICU patients only &bull; Target Css: <strong>17.4–24.6 mg/L</strong> (up to <strong>27.5 mg/L</strong> deep-seated/severe).</p>
                 </div>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-100 text-teal-900">Target Css: 17.4–24.6 mg/L (Deep-seated: up to 27.5)</span>
               </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <label>Random Level Css (mg/L)<input type="number" step="0.5" value="${v.ciLevel}" oninput="state.vanco.ciLevel=+this.value;renderMain()" class="mt-1 w-full px-2.5 py-1.5 border rounded-lg num bg-white"/></label>
-                <label>Current Rate (mg/hr)<input type="number" step="5" value="${v.ciRate}" oninput="state.vanco.ciRate=+this.value;renderMain()" class="mt-1 w-full px-2.5 py-1.5 border rounded-lg num bg-white"/></label>
-              </div>
-              ${renderRangeBarSVG(v.ciLevel, 0, 42, 17.4, 24.6, 'mg/L', 'General CI Target Css (17.4–24.6 mg/L; up to 27.5 if severe/deep-seated)')}
-
-              <div class="p-3 rounded-xl border ${ciActionCls} space-y-1">
-                <div class="font-bold">${ciActionTitle}</div>
-                <p>${ciActionDetail}</p>
-              </div>
-
-              <!-- Live Loading & Maintenance Dose Summary -->
               <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-1.5">
-                  <div class="font-bold text-slate-900">Loading Dose (ABW: <span class="num">${fmt(wt,1)} kg</span>)</div>
-                  <p class="text-teal-900 font-semibold">${ciLoadText}</p>
-                  <p class="text-[10px] text-slate-600">If recent vancomycin without level in last 2 days, send level first:<br/>• &lt;8.7 mg/L: load as above &bull; 8.7–14.5: load 500 mg in 100 mL D5W over 1 hr &bull; 14.5–27.5: NO load, start maintenance.</p>
+                <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-2">
+                  <div class="font-bold text-slate-900">1. Loading Dose (Live ABW: ${fmt(wt,1)} kg)</div>
+                  <label class="block">Recent vancomycin level (last 2 days)?
+                    <select onchange="state.vanco.ciPriorLevel=this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg bg-white">
+                      <option value="none" ${v.ciPriorLevel==='none'?'selected':''}>None / &lt;8.7 mg/L</option>
+                      <option value="8.7_14.5" ${v.ciPriorLevel==='8.7_14.5'?'selected':''}>8.7–14.5 mg/L</option>
+                      <option value="14.5_27.5" ${v.ciPriorLevel==='14.5_27.5'?'selected':''}>14.5–27.5 mg/L</option>
+                    </select>
+                  </label>
+                  <div class="p-2.5 rounded-lg bg-teal-50 border border-teal-200 font-semibold text-teal-950">${ciLoadText}</div>
                 </div>
-                <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-1.5">
-                  <div class="font-bold text-slate-900">Maintenance Dose (CrCl: <span class="num">${fmt(crcl,0)} mL/min</span>)</div>
-                  <p class="text-teal-900 font-semibold num">${ciMaint.dose} &bull; Rate: ${ciMaint.rate}</p>
-                  <p class="text-[10px] text-slate-600">Central: ${ciMaint.central} &bull; Peripheral: ${ciMaint.periph}<br/>Start immediately after loading dose; check random level 12–24 hr post-start or if SCr rises &gt;25%.</p>
+                <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-2">
+                  <div class="font-bold text-slate-900">2. Initial Maintenance (CrCl: ${fmt(crcl,0)} mL/min)</div>
+                  <div class="p-2.5 rounded-lg bg-teal-50 border border-teal-200 space-y-0.5">
+                    <div>Daily Dose: <strong>${ciMaint.dose}</strong> &bull; Rate: <strong>${ciMaint.rate}</strong></div>
+                    <div class="text-[10px]">Central: ${ciMaint.central} &bull; Peripheral: ${ciMaint.periph}</div>
+                  </div>
                 </div>
+              </div>
+              <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-2">
+                <div class="font-bold text-slate-900">3. Random Level Action Calculator (12–24 hr post-start)</div>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <label>Current Rate (mg/hr)<input type="number" step="5" value="${v.ciRate}" oninput="state.vanco.ciRate=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/></label>
+                  <label>Random Level (mg/L)<input type="number" step="0.5" value="${v.ciLevel}" oninput="state.vanco.ciLevel=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/></label>
+                </div>
+                ${renderRangeBarSVG(v.ciLevel, 0, 45, 17.4, 27.5, 'mg/L', 'CI Random Level')}
+                <div class="p-2.5 rounded-lg border ${ciActionCls}">
+                  <div class="font-bold">${ciActionTitle}</div>
+                  <div>${ciActionDetail}</div>
+                </div>
+              </div>
+              <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-2">
+                <div class="font-bold text-slate-900">4. Intermittent ↔ Continuous Conversion</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div class="p-2.5 rounded-lg bg-slate-50 border">
+                    <div class="font-semibold">Intermittent → CI (reduce 10–15%):</div>
+                    <div>From ${v.intTdd} mg/day → <strong>${convFromInt} mg/day</strong> (~${fmt(convFromInt/24,0)} mg/hr)</div>
+                  </div>
+                  <div class="p-2.5 rounded-lg bg-slate-50 border">
+                    <div class="font-semibold">CI → Intermittent (Ward step-down):</div>
+                    <div class="text-[10px]">1000→750 BD &bull; 1500→1000 BD &bull; 2000→750 TDS &bull; 2500→1000 TDS &bull; 3000→850 QID</div>
+                  </div>
+                </div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-950 text-[10px]">
+                <strong>Y-Site Incompatibilities:</strong> Amoxicillin, Amphotericin, Barbiturates, Benzylpenicillin, Cefotaxime, Ceftazidime, Ceftriaxone, Cefuroxime, Dexamethasone, Foscarnet, Furosemide, Heparin, Human albumin, Omeprazole, Phenytoin, Piperacillin/tazobactam (Tazocin).
               </div>
 
-              <!-- Conversion & Incompatibilities -->
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-1.5">
-                  <div class="font-bold text-slate-900">Conversion: Continuous ↔ Intermittent</div>
-                  <p class="text-[10px] text-slate-700"><strong>Int → CI (if therapeutic):</strong> Reduce TDD by 10–15% &amp; round to nearest 250 mg (no load). Example for TDD ${v.intTdd} mg: <strong class="num">${convFromInt} mg/day</strong>.</p>
-                  <table class="w-full text-left text-[10px] mt-1">
-                    <tr class="border-b border-slate-200 text-slate-500"><th>ICU 24h CI Dose</th><th>Ward Intermittent (+15–25%)</th></tr>
-                    <tr class="num"><td>1000 mg</td><td>750 mg BD</td></tr>
-                    <tr class="num"><td>1500 mg</td><td>1000 mg BD</td></tr>
-                    <tr class="num"><td>2000 mg</td><td>750 mg TDS</td></tr>
-                    <tr class="num"><td>2500 mg</td><td>1000 mg TDS</td></tr>
-                    <tr class="num"><td>3000 mg</td><td>850 mg QID</td></tr>
-                  </table>
-                  <p class="text-[10px] text-slate-500">Give 1st intermittent dose immediately after stopping CI; check level before 2nd dose.</p>
-                </div>
-                <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 space-y-1">
-                  <div class="font-bold text-rose-950">Y-Site / IV Incompatibilities (Low pH)</div>
-                  <p class="text-[10px] text-rose-900 leading-relaxed">Avoid mixing with alkaline solutions. Incompatible with: <strong>Amoxicillin, Amphotericin, Barbiturates, Benzylpenicillin, Cefotaxime, Ceftazidime, Ceftriaxone, Cefuroxime, Dexamethasone, Foscarnet, Furosemide, Heparin, Human albumin, Omeprazole, Phenytoin, Piperacillin/tazobactam (Tazocin)</strong>.</p>
-                </div>
-              </div>
             ` : v.mode === 'intermittent' ? `
-              <label class="block max-w-xs">Total Daily Dose (mg/day)<input type="number" step="250" value="${v.intTdd}" oninput="state.vanco.intTdd=+this.value;renderMain()" class="mt-1 w-full px-2.5 py-1.5 border rounded-lg num bg-white"/></label>
-              ${renderRangeBarSVG(v.ciLevel, 0, 35, 10, 20, 'mg/L', 'Trough Target (10–20 mg/L)')}
-
-              <!-- Vancomycin IV Infusion Safety Reference (Intermittent Infusion ONLY) -->
-              <div class="p-4 rounded-xl bg-white border border-slate-200 space-y-3 mt-2">
+              <!-- ============================================================ -->
+              <!-- CPPH 3RD ED (2026) INTERMITTENT + AUC/MIC CALCULATOR         -->
+              <!-- ============================================================ -->
+              <div class="p-4 rounded-xl bg-white border border-slate-200 space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
-                  <h3 class="text-xs font-extrabold text-slate-900">Vancomycin IV Infusion Safety — Adults (Intermittent Infusion)</h3>
-                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">Max Rate: ≤10 mg/min &amp; ≥60 min</span>
-                </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <div class="p-3 rounded-xl bg-sky-50 border border-sky-200 space-y-1">
-                    <div class="font-bold text-sky-900">Peripheral IV Access</div>
-                    <p>• Recommended max concentration: <strong>5 mg/mL</strong></p>
-                    <p>• Infusion rate: <strong>≤10 mg/min</strong></p>
+                  <div>
+                    <div class="font-extrabold text-teal-950 text-xs">Vancomycin Intermittent + AUC/MIC Calculator (CPPH 3rd Ed 2026, p. 48–59)</div>
+                    <div class="text-[10px] text-slate-500">Target AUC₂₄/MIC: <strong>400–600 mg·hr/L</strong> (BMD MIC; default 1.0 mg/L) &bull; Linear-Log Trapezoidal Method</div>
                   </div>
-                  <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 space-y-1">
-                    <div class="font-bold text-indigo-900">Central Venous Access</div>
-                    <p>• Concentration up to <strong>10 mg/mL</strong> may be considered <strong>ONLY</strong> in selected fluid-restricted patients.</p>
-                    <p>• Higher concentrations may increase infusion-reaction risk.</p>
-                    <p>• A central line does <strong>NOT</strong> permit faster infusion: maintain <strong>≤10 mg/min</strong>.</p>
+                  <div class="flex flex-wrap gap-1">
+                    <button onclick="state.vanco.aucSubMode='two_point';renderMain()" class="px-2.5 py-1 rounded-lg text-[10px] font-bold ${v.aucSubMode==='two_point'?'bg-teal-700 text-white':'bg-slate-100 text-slate-700'}">Two-Point (Peak &amp; Trough)</button>
+                    <button onclick="state.vanco.aucSubMode='trough_only';renderMain()" class="px-2.5 py-1 rounded-lg text-[10px] font-bold ${v.aucSubMode==='trough_only'?'bg-teal-700 text-white':'bg-slate-100 text-slate-700'}">Trough-Only</button>
+                    <button onclick="state.vanco.aucSubMode='empirical';renderMain()" class="px-2.5 py-1 rounded-lg text-[10px] font-bold ${v.aucSubMode==='empirical'?'bg-teal-700 text-white':'bg-slate-100 text-slate-700'}">Empirical Pop PK</button>
                   </div>
                 </div>
-                <div class="overflow-x-auto">
-                  <table class="w-full text-left border-collapse">
-                    <thead>
-                      <tr class="border-b border-slate-200 text-slate-500">
-                        <th class="py-1.5 pr-3 font-semibold">Dose</th>
-                        <th class="py-1.5 pr-3 font-semibold">Minimum time at ≤10 mg/min</th>
-                        <th class="py-1.5 font-semibold">Practical example</th>
-                      </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100 text-slate-700 num">
-                      <tr><td class="py-1.5 pr-3 font-semibold">500 mg</td><td class="py-1.5 pr-3">50 min by rate; minimum 60 min applies</td><td class="py-1.5">500 mg over 1 hour</td></tr>
-                      <tr><td class="py-1.5 pr-3 font-semibold">1,000 mg</td><td class="py-1.5 pr-3">100 min</td><td class="py-1.5">1,000 mg over 2 hours (conservative)</td></tr>
-                      <tr><td class="py-1.5 pr-3 font-semibold">1,500 mg</td><td class="py-1.5 pr-3">150 min</td><td class="py-1.5">1,500 mg over 2.5 hours</td></tr>
-                      <tr><td class="py-1.5 pr-3 font-semibold">2,000 mg</td><td class="py-1.5 pr-3">200 min</td><td class="py-1.5">2,000 mg over 3 hours 20 min</td></tr>
-                    </tbody>
-                  </table>
-                </div>
-                <div class="p-3 rounded-xl bg-rose-50 border border-rose-300 text-rose-950">
-                  <strong>SAFETY ALERT:</strong> Infuse at <strong>≤10 mg/min AND for at least 60 minutes</strong> (whichever requires the longer duration). Rapid infusion can cause vancomycin infusion reaction: <strong>flushing, pruritus, and hypotension</strong>. Reactions can still occur at slower rates.
-                </div>
+
+                ${v.aucSubMode === 'two_point' ? `
+                  <!-- Two-Point Peak & Trough (CPPH p. 53-54 & Case p. 58-59) -->
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    <label>Current Dose (mg)
+                      <input type="number" step="250" value="${v.aucDose}" oninput="state.vanco.aucDose=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border border-slate-300 rounded-lg num"/>
+                    </label>
+                    <label>Interval τ (hr)
+                      <select onchange="state.vanco.aucTau=+this.value;state.vanco.aucNewTau=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border border-slate-300 rounded-lg bg-white num">
+                        <option value="8" ${v.aucTau===8?'selected':''}>q8h (TDS)</option>
+                        <option value="12" ${v.aucTau===12?'selected':''}>q12h (BD)</option>
+                        <option value="24" ${v.aucTau===24?'selected':''}>q24h (OD)</option>
+                      </select>
+                    </label>
+                    <label>Infusion Time t′ (hr)
+                      <input type="number" step="0.25" min="0.5" value="${v.aucTinf}" oninput="state.vanco.aucTinf=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border border-slate-300 rounded-lg num"/>
+                    </label>
+                    <label>MIC (mg/L)
+                      <input type="number" step="0.5" min="0.25" value="${v.aucMic}" oninput="state.vanco.aucMic=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border border-slate-300 rounded-lg num"/>
+                    </label>
+                  </div>
+
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    <label>Peak / Post C₁ (mg/L)
+                      <input type="number" step="0.5" value="${v.aucC1}" oninput="state.vanco.aucC1=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border border-slate-300 rounded-lg num"/>
+                    </label>
+                    <label>Peak Time t₁ (hr post-start)
+                      <input type="number" step="0.25" value="${v.aucT1}" oninput="state.vanco.aucT1=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border border-slate-300 rounded-lg num"/>
+                    </label>
+                    <label>Trough / Pre C₂ (mg/L)
+                      <input type="number" step="0.5" value="${v.aucC2}" oninput="state.vanco.aucC2=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border border-slate-300 rounded-lg num"/>
+                    </label>
+                    <label>Trough Time t₂ (hr post-start)
+                      <input type="number" step="0.25" value="${v.aucT2}" oninput="state.vanco.aucT2=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border border-slate-300 rounded-lg num"/>
+                    </label>
+                  </div>
+
+                  ${tpValid ? `
+                    ${renderRangeBarSVG(aucMic, 0, 800, 400, 600, 'mg·hr/L', 'Calculated Steady-State AUC₂₄/MIC')}
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                      <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                        <div class="text-[10px] text-slate-500">kₑ / t½</div>
+                        <div class="font-extrabold text-slate-900 num">${fmt(ke, 4)} hr⁻¹ &bull; ${fmt(tHalf, 1)} hr</div>
+                      </div>
+                      <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                        <div class="text-[10px] text-slate-500">Extrapolated Cmax / Cmin</div>
+                        <div class="font-extrabold text-slate-900 num">${fmt(cMaxSs, 1)} / ${fmt(cMinSs, 1)} mg/L</div>
+                      </div>
+                      <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                        <div class="text-[10px] text-slate-500">Vd / CL</div>
+                        <div class="font-extrabold text-slate-900 num">${fmt(vdL, 1)} L (${fmt(vdL / wt, 2)} L/kg) &bull; ${fmt(clLhr, 2)} L/hr</div>
+                      </div>
+                      <div class="p-2.5 rounded-xl bg-teal-50 border border-teal-200">
+                        <div class="text-[10px] text-teal-800 font-semibold">AUC₂₄ (inf + elim)</div>
+                        <div class="font-extrabold text-teal-950 num">${fmt(auc24, 1)} mg·hr/L</div>
+                      </div>
+                    </div>
+
+                    <div class="p-3 rounded-xl bg-teal-50 border border-teal-200 space-y-2">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="font-bold text-teal-950">Proportional Dose Adjustment (CPPH p. 54)</div>
+                        <div class="flex flex-wrap items-center gap-2 text-[10px]">
+                          <label class="flex items-center gap-1">Target AUC/MIC:
+                            <input type="number" step="25" value="${v.aucTarget}" oninput="state.vanco.aucTarget=+this.value;renderMain()" class="w-16 px-1.5 py-0.5 border border-teal-300 rounded bg-white num font-bold"/>
+                          </label>
+                          <label class="flex items-center gap-1">New τ:
+                            <select onchange="state.vanco.aucNewTau=+this.value;renderMain()" class="px-1.5 py-0.5 border border-teal-300 rounded bg-white num font-bold">
+                              <option value="8" ${v.aucNewTau===8?'selected':''}>q8h</option>
+                              <option value="12" ${v.aucNewTau===12?'selected':''}>q12h</option>
+                              <option value="24" ${v.aucNewTau===24?'selected':''}>q24h</option>
+                            </select>
+                          </label>
+                        </div>
+                      </div>
+                      <div class="text-sm font-extrabold text-teal-950 num">
+                        Suggested Regimen: ${newDoseRound} mg q${v.aucNewTau}h (TDD: ${newDoseRound * (24 / v.aucNewTau)} mg/day)
+                      </div>
+                      <div class="text-[10px] text-teal-900 num">
+                        Predicted at ${newDoseRound} mg q${v.aucNewTau}h: Cmax <strong>${fmt(predCmax, 1)} mg/L</strong> &bull; Cmin <strong>${fmt(predCmin, 1)} mg/L</strong> &bull; AUC₂₄/MIC <strong>${fmt(predAucMic, 1)} mg·hr/L</strong> &bull; Min infusion: <strong>${minInfMin(newDoseRound)} min</strong>
+                      </div>
+                    </div>
+                  ` : `
+                    <div class="p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-950 text-[10px]">
+                      Enter valid levels where <strong>C₁ &gt; C₂</strong>, <strong>t₂ &gt; t₁</strong>, and <strong>τ &gt; t′</strong> to compute PK parameters.
+                    </div>
+                  `}
+
+                ` : v.aucSubMode === 'trough_only' ? `
+                  <!-- Trough-Only Method (CPPH p. 53) -->
+                  ${(() => {
+                    const vdPop = (crcl >= 60 ? 0.72 : 0.9) * wt;
+                    const cMaxEst = v.intTrough + (v.aucDose / vdPop);
+                    const keEst = (cMaxEst > 0 && v.intTrough > 0 && v.aucTau > 0) ? Math.log(cMaxEst / v.intTrough) / v.aucTau : 0;
+                    const tHalfEst = keEst > 0 ? 0.693 / keEst : 0;
+                    const newDoseEst = (keEst > 0 && vdPop > 0)
+                      ? Math.max(250, Math.round(((v.intTargetTrough * vdPop * (1 - Math.exp(-keEst * v.aucTau))) / Math.exp(-keEst * v.aucTau)) / 250) * 250)
+                      : 0;
+                    const expCmaxNew = (keEst > 0 && vdPop > 0) ? newDoseEst / (vdPop * (1 - Math.exp(-keEst * v.aucTau))) : 0;
+                    const expCminNew = expCmaxNew * Math.exp(-keEst * v.aucTau);
+                    return `
+                      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                        <label>Current Dose (mg)
+                          <input type="number" step="250" value="${v.aucDose}" oninput="state.vanco.aucDose=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border border-slate-300 rounded-lg num"/>
+                        </label>
+                        <label>Interval τ (hr)
+                          <select onchange="state.vanco.aucTau=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border border-slate-300 rounded-lg bg-white num">
+                            <option value="8" ${v.aucTau===8?'selected':''}>q8h</option>
+                            <option value="12" ${v.aucTau===12?'selected':''}>q12h</option>
+                            <option value="24" ${v.aucTau===24?'selected':''}>q24h</option>
+                          </select>
+                        </label>
+                        <label>Measured Trough Cmin (mg/L)
+                          <input type="number" step="0.5" value="${v.intTrough}" oninput="state.vanco.intTrough=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border border-slate-300 rounded-lg num"/>
+                        </label>
+                        <label>Target Cmin (mg/L)
+                          <input type="number" step="0.5" value="${v.intTargetTrough}" oninput="state.vanco.intTargetTrough=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border border-slate-300 rounded-lg num"/>
+                        </label>
+                      </div>
+                      ${renderRangeBarSVG(v.intTrough, 0, 30, 10, 15, 'mg/L', 'Measured Trough (Resource-Limited Target: 10–15 mg/L)')}
+                      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                          <div class="text-[10px] text-slate-500">Matzke Vd (CrCl ${fmt(crcl,0)})</div>
+                          <div class="font-extrabold text-slate-900 num">${fmt(vdPop, 1)} L (${crcl >= 60 ? '0.72' : '0.9'} L/kg)</div>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                          <div class="text-[10px] text-slate-500">Est. Cmax / kₑ / t½</div>
+                          <div class="font-extrabold text-slate-900 num">${fmt(cMaxEst, 1)} mg/L &bull; ${fmt(keEst, 3)} &bull; ${fmt(tHalfEst, 1)} h</div>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-teal-50 border border-teal-200">
+                          <div class="text-[10px] text-teal-800 font-semibold">Suggested New Dose</div>
+                          <div class="font-extrabold text-teal-950 num">${newDoseEst} mg q${v.aucTau}h</div>
+                          <div class="text-[10px] text-teal-800 num">Exp Cmax/Cmin: ${fmt(expCmaxNew,1)} / ${fmt(expCminNew,1)}</div>
+                        </div>
+                      </div>
+                    `;
+                  })()}
+
+                ` : `
+                  <!-- Empirical Population PK (CPPH p. 40-41, Matzke) -->
+                  <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                    <label>Dose (mg)
+                      <input type="number" step="250" value="${v.empDose}" oninput="state.vanco.empDose=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border border-slate-300 rounded-lg num"/>
+                    </label>
+                    <label>Interval τ (hr)
+                      <select onchange="state.vanco.empTau=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border border-slate-300 rounded-lg bg-white num">
+                        <option value="8" ${v.empTau===8?'selected':''}>q8h</option>
+                        <option value="12" ${v.empTau===12?'selected':''}>q12h</option>
+                        <option value="24" ${v.empTau===24?'selected':''}>q24h</option>
+                      </select>
+                    </label>
+                    <label>Infusion t′ (hr)
+                      <input type="number" step="0.25" value="${v.empTinf}" oninput="state.vanco.empTinf=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border border-slate-300 rounded-lg num"/>
+                    </label>
+                    <label>MIC (mg/L)
+                      <input type="number" step="0.5" value="${v.empMic}" oninput="state.vanco.empMic=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border border-slate-300 rounded-lg num"/>
+                    </label>
+                    <label>Target AUC/MIC
+                      <input type="number" step="25" value="${v.empTarget}" oninput="state.vanco.empTarget=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border border-slate-300 rounded-lg num"/>
+                    </label>
+                  </div>
+                  ${renderRangeBarSVG(empAucMic, 0, 800, 400, 600, 'mg·hr/L', 'Empirical Predicted AUC₂₄/MIC')}
+                  <div class="p-3 rounded-xl bg-teal-50 border border-teal-200 space-y-1">
+                    <div class="font-bold text-teal-950">Empirical Regimen Suggestion: <span class="num">${empSuggestedDose} mg q${v.empTau}h</span> (Min inf: ${minInfMin(empSuggestedDose)} min)</div>
+                    <div class="text-[10px] text-teal-900 num">
+                      Matzke Pop PK: CL = <strong>${fmt(empCl, 2)} L/hr</strong> &bull; Vd = <strong>${fmt(empVd, 1)} L</strong> &bull; t½ = <strong>${fmt(empThalf, 1)} hr</strong> &bull; Pred Cmax/Cmin = <strong>${fmt(empPredCmax, 1)} / ${fmt(empPredCmin, 1)} mg/L</strong>
+                    </div>
+                  </div>
+                `}
               </div>
+
+              <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                  <div>
+                    <div class="font-bold text-slate-900">4. Intermittent ↔ Continuous Conversion Calculator (HCTM GICU 2022)</div>
+                    <div class="text-[10px] text-slate-500">Page 4 Protocol &bull; Therapeutic status required before direct conversion</div>
+                  </div>
+                  <div class="flex gap-1">
+                    <button onclick="state.vanco.convDir='int_to_ci';renderMain()" class="px-2.5 py-1 rounded-lg text-[10px] font-bold ${v.convDir==='int_to_ci'?'bg-teal-700 text-white':'bg-slate-100 text-slate-700'}">Intermittent → CI</button>
+                    <button onclick="state.vanco.convDir='ci_to_int';renderMain()" class="px-2.5 py-1 rounded-lg text-[10px] font-bold ${v.convDir==='ci_to_int'?'bg-teal-700 text-white':'bg-slate-100 text-slate-700'}">CI → Intermittent</button>
+                  </div>
+                </div>
+
+                ${v.convDir === 'int_to_ci' ? `
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <label>Current Intermittent Total Daily Dose (mg/day)
+                      <input type="number" step="250" value="${v.convIntTdd}" oninput="state.vanco.convIntTdd=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/>
+                    </label>
+                    <label>Reduction % (Protocol: 10–15%)
+                      <input type="number" step="0.5" min="10" max="15" value="${v.convIntPct}" oninput="state.vanco.convIntPct=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/>
+                    </label>
+                  </div>
+                  <div class="p-3 rounded-lg bg-teal-50 border border-teal-200 space-y-1">
+                    <div class="text-sm font-extrabold text-teal-950 num">Starting CI Dose: ${intToCiRound} mg/day (~${fmt(intToCiRate, 0)} mg/hr)</div>
+                    <div class="text-[10px] text-teal-800 num">Exact (${v.convIntPct}% reduction): ${fmt(intToCiExact, 0)} mg/day &rarr; rounded to nearest 250 mg.</div>
+                    <div class="text-[10px] text-slate-700 pt-0.5"><strong>No loading dose required</strong> for therapeutic patients on intermittent dosing. Recheck random level in 12–24 hrs.</div>
+                  </div>
+                ` : `
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <label>Current ICU 24-hr CI Dose (mg/day)
+                      <input type="number" step="250" value="${v.convCi24h}" oninput="state.vanco.convCi24h=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/>
+                    </label>
+                    <label>Increment % (Protocol: 15–25%)
+                      <input type="number" step="1" min="15" max="25" value="${v.convCiPct}" oninput="state.vanco.convCiPct=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/>
+                    </label>
+                  </div>
+                  <div class="flex flex-wrap gap-1 text-[10px]">
+                    <span class="text-slate-500 self-center mr-1">Protocol presets:</span>
+                    ${ciWardMap.map(r => `<button onclick="state.vanco.convCi24h=${r.icu};renderMain()" class="px-2 py-0.5 rounded-md border num ${Number(v.convCi24h)===r.icu?'bg-teal-700 text-white border-teal-700':'bg-slate-50 text-slate-700 border-slate-200'}">${r.icu} mg</button>`).join('')}
+                  </div>
+                  <div class="p-3 rounded-lg bg-teal-50 border border-teal-200 space-y-1">
+                    <div class="text-sm font-extrabold text-teal-950 num">
+                      ${matchedWard ? `Ward Conversion: ${matchedWard.ward} (${matchedWard.tdd} mg/day)` : `Estimated Intermittent TDD (+${v.convCiPct}%): ~${Math.round(ciToIntExact / 250) * 250} mg/day`}
+                    </div>
+                    <div class="text-[10px] text-teal-800 num">Exact (+${v.convCiPct}% increment): ${fmt(ciToIntExact, 0)} mg/day</div>
+                    <div class="text-[10px] text-slate-700 pt-0.5">Give the <strong>first intermittent dose immediately</strong> after stopping the continuous infusion. Check serum vancomycin level <strong>before the second intermittent dose</strong>.</div>
+                  </div>
+                  <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-[10px]">
+                      <thead><tr class="border-b border-slate-200 text-slate-500"><th class="py-1 pr-2">ICU 24-hr CI Dose</th><th class="py-1">Ward Conversion Regimen</th></tr></thead>
+                      <tbody class="divide-y divide-slate-100">
+                        ${ciWardMap.map(r => `<tr class="${Number(v.convCi24h)===r.icu?'bg-teal-50 font-bold text-teal-950':'text-slate-700'}"><td class="py-1 pr-2 num">${r.icu} mg</td><td class="py-1">${r.ward}</td></tr>`).join('')}
+                      </tbody>
+                    </table>
+                  </div>
+                `}
+              </div>
+              <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-950 text-[10px]">
+              </div>
+
+              <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-950 text-[10px]">
+                <strong>Vancomycin IV Infusion Safety:</strong> Peripheral max <strong>5 mg/mL</strong>, Central max <strong>10 mg/mL</strong> (fluid-restricted only). Rate <strong>≤10 mg/min</strong> and min <strong>60 min</strong> (500 mg = 60 min; 1,000 mg = 100 min; 1,500 mg = 150 min; 2,000 mg = 200 min).
+              </div>
+
             ` : v.mode === 'hd' ? `
               <div class="space-y-3">
-                <label class="block max-w-xs">Pre-Dialysis Level (mg/L)
-                  <input type="number" step="0.5" value="${v.preHdLevel}" oninput="state.vanco.preHdLevel=+this.value;renderMain()" class="mt-1 w-full px-2.5 py-1.5 border rounded-lg num bg-white"/>
+                <div class="font-bold text-slate-900">ESRF on Regular Haemodialysis (Post-HD Redosing)</div>
+                <label class="block max-w-xs">Pre-HD Vancomycin Level (mg/L)
+                  <input type="number" step="0.5" value="${v.preHdLevel}" oninput="state.vanco.preHdLevel=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num bg-white"/>
                 </label>
-                ${renderRangeBarSVG(v.preHdLevel, 0, 35, 15, 20, 'mg/L', 'Pre-HD Target (15–20 mg/L)')}
-                <div class="p-3.5 rounded-xl bg-teal-50 border border-teal-200 space-y-2">
-                  <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div class="font-bold text-teal-900">ESRF on Regular HD — Post-HD Redosing Calculator (Vd = 0.7 L/kg)</div>
-                    <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8676380/" target="_blank" rel="noopener noreferrer" class="text-[10px] font-semibold text-teal-700 underline hover:text-teal-900">Ref: PMC8676380</a>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div class="p-3 rounded-xl bg-teal-50 border border-teal-200">
+                    <div class="font-bold text-teal-950">q48h (Mid-week Post-HD)</div>
+                    <div class="text-base font-extrabold num mt-0.5">${hd48Round} mg post-HD</div>
+                    <div class="text-[10px] text-teal-800">Expected post-HD: ${fmt(postHdExp,1)} mg/L &bull; (25 − ${fmt(postHdExp,1)}) × 0.7 × ${fmt(wt,1)} kg</div>
                   </div>
-                  <p class="text-slate-700">Expected Post-HD Level (50% × ${fmt(v.preHdLevel,1)}): <strong class="num text-teal-900">${fmt(postHdExp,1)} mg/L</strong> &bull; Weight: <strong class="num">${fmt(wt,1)} kg</strong></p>
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <div class="p-2.5 rounded-xl bg-white border border-teal-200">
-                      <div class="text-slate-500">48h Interval (q48h Post-HD)</div>
-                      <div class="text-sm font-extrabold num text-teal-800">${hd48Round} mg <span class="text-[10px] font-normal text-slate-500">(raw ${fmt(hd48Raw,0)} mg)</span></div>
-                      <div class="text-[10px] text-slate-500">(25 − ${fmt(postHdExp,1)}) × 0.7 × ${fmt(wt,1)} kg • Recheck level after 48h</div>
-                    </div>
-                    <div class="p-2.5 rounded-xl bg-white border border-teal-200">
-                      <div class="text-slate-500">72h Interval (q72h Post-HD, +3 mg/L)</div>
-                      <div class="text-sm font-extrabold num text-teal-800">${hd72Round} mg <span class="text-[10px] font-normal text-slate-500">(raw ${fmt(hd72Raw,0)} mg)</span></div>
-                      <div class="text-[10px] text-slate-500">(25 − ${fmt(postHdExp,1)} + 3) × 0.7 × ${fmt(wt,1)} kg</div>
-                    </div>
+                  <div class="p-3 rounded-xl bg-teal-50 border border-teal-200">
+                    <div class="font-bold text-teal-950">q72h (Weekend Post-HD, +3 mg/L)</div>
+                    <div class="text-base font-extrabold num mt-0.5">${hd72Round} mg post-HD</div>
+                    <div class="text-[10px] text-teal-800">(25 − ${fmt(postHdExp,1)} + 3) × 0.7 × ${fmt(wt,1)} kg</div>
                   </div>
-                  <p class="text-slate-600"><strong>No dose on non-HD days.</strong> If repeated levels are stable/similar, continue the schedule post-HD (e.g. Mon/Wed/Fri: <strong>${hd48Round} mg / ${hd48Round} mg / ${hd72Round} mg</strong>).</p>
+                </div>
+                <div class="text-[10px] text-slate-600">No dose on non-HD days (e.g., Mon/Wed/Fri post-HD). Ref: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8676380/" target="_blank" class="text-teal-700 underline">PMC8676380</a></div>
+              </div>
+
+            ` : v.mode === 'crrt' ? `
+              <div class="space-y-2">
+                <div class="font-bold text-slate-900">Vancomycin in CRRT</div>
+                <label class="block max-w-xs">Random / Pre-dose Level (mg/L)
+                  <input type="number" step="0.5" value="${v.crrtLevel}" oninput="state.vanco.crrtLevel=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num bg-white"/>
+                </label>
+                <div class="p-3 rounded-xl bg-teal-50 border border-teal-200">
+                  Typical maintenance: <strong>7.5–10 mg/kg (500–750 mg) q12h</strong> (adjust proportionally to target 15–20 mg/L or CI 17.4–24.6 mg/L).
                 </div>
               </div>
+
+            ` : v.mode === 'sled' ? `
+              <div class="space-y-2">
+                <div class="font-bold text-slate-900">Vancomycin in SLED</div>
+                <label class="block max-w-xs">Pre-SLED Level (mg/L)
+                  <input type="number" step="0.5" value="${v.sledLevel}" oninput="state.vanco.sledLevel=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num bg-white"/>
+                </label>
+                <div class="p-3 rounded-xl bg-teal-50 border border-teal-200">
+                  Re-dose post-SLED: <strong>15–20 mg/kg</strong> if pre-SLED &lt;15 mg/L, or <strong>7.5–10 mg/kg</strong> if 15–20 mg/L. Hold if &gt;20 mg/L.
+                </div>
+              </div>
+
             ` : `
-              <label class="block max-w-xs">Pre-Dialysis Level (mg/L)<input type="number" step="0.5" value="${v.preHdLevel}" oninput="state.vanco.preHdLevel=+this.value;renderMain()" class="mt-1 w-full px-2.5 py-1.5 border rounded-lg num bg-white"/></label>
-              ${renderRangeBarSVG(v.preHdLevel, 0, 35, 15, 20, 'mg/L', 'Pre-HD Target (15–20 mg/L)')}
+              <div class="space-y-2">
+                <div class="font-bold text-slate-900">Vancomycin in PD (Peritoneal Dialysis)</div>
+                <label class="block max-w-xs">Serum Level (mg/L)
+                  <input type="number" step="0.5" value="${v.pdLevel}" oninput="state.vanco.pdLevel=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num bg-white"/>
+                </label>
+                <div class="p-3 rounded-xl bg-teal-50 border border-teal-200">
+                  Re-dose <strong>15 mg/kg IV or IP</strong> when serum level falls below <strong>15 mg/L</strong> (typically q4–5 days).
+                </div>
+              </div>
             `}
           </div>
-
-          ${renderSimulatedGraphSVG('Simulated Vancomycin Profile', v.mode === 'ci' ? v.ciLevel : v.preHdLevel, 6, 12, v.mode === 'ci' ? 17.4 : 10, v.mode === 'ci' ? 24.6 : 20, 'mg/L', 48)}
         </div>
       `;
     }
 
-    function renderIp() {
+    // =========================================================================
+    // TAB 3: IP (CAPD)
+    // =========================================================================
+    function renderIP() {
       const ip = state.ip;
-      const doses = { vanco: '1000 mg/L load, then 25 mg/L maint', gent: '0.6 mg/kg/day intermittent', amik: '2 mg/kg/day intermittent' };
+      const wt = state.patient.abw;
+      const regimens = {
+        vanco: `Loading: <strong>1000–2000 mg IP</strong> (15–30 mg/kg) in ${ip.bagVol}L bag (dwell ≥6 hr). Maintenance: <strong>15 mg/kg IP q4–5d</strong> (re-dose when serum &lt;15 mg/L).`,
+        gent: `Intermittent: <strong>0.6 mg/kg (${fmt(wt*0.6,0)} mg) IP once daily</strong> in ${ip.bagVol}L bag (dwell ≥6 hr).`,
+        amik: `Intermittent: <strong>2 mg/kg (${fmt(wt*2,0)} mg) IP once daily</strong> in ${ip.bagVol}L bag (dwell ≥6 hr).`,
+      };
       return `
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4 text-[11px]">
-          <h2 class="text-sm font-bold text-slate-900">Intraperitoneal (IP) Antibiotic Estimator (CAPD Peritonitis)</h2>
-          <div class="flex gap-2">
-            ${[['vanco','Vancomycin'],['gent','Gentamicin'],['amik','Amikacin']].map(([k,l]) => `<button onclick="state.ip.drug='${k}';renderMain()" class="px-2.5 py-1.5 rounded-xl font-bold ${ip.drug===k?'bg-teal-700 text-white':'bg-slate-100 text-slate-700'}">${l}</button>`).join('')}
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3 text-[11px]">
+          <h2 class="text-sm font-bold text-slate-900">Intraperitoneal (IP) CAPD Peritonitis Calculator</h2>
+          <div class="grid grid-cols-2 gap-3 max-w-md">
+            <label>Antibiotic
+              <select onchange="state.ip.drug=this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg bg-white">
+                <option value="vanco" ${ip.drug==='vanco'?'selected':''}>Vancomycin</option>
+                <option value="gent" ${ip.drug==='gent'?'selected':''}>Gentamicin</option>
+                <option value="amik" ${ip.drug==='amik'?'selected':''}>Amikacin</option>
+              </select>
+            </label>
+            <label>Bag Volume (L)
+              <input type="number" step="0.5" value="${ip.bagVol}" oninput="state.ip.bagVol=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/>
+            </label>
           </div>
-          <div class="p-4 rounded-xl bg-teal-50 border border-teal-200 space-y-1">
-            <div class="font-bold text-teal-900">Reference Regimen (ISPD / CPPH)</div>
-            <p>${doses[ip.drug]} • Live ABW: <strong class="num">${fmt(state.patient.abw,1)} kg</strong></p>
-          </div>
+          <div class="p-3.5 rounded-xl bg-teal-50 border border-teal-200 text-teal-950">${regimens[ip.drug]}</div>
         </div>
       `;
     }
 
-    function renderAg() {
+    // =========================================================================
+    // TAB 4: AMINOGLYCOSIDES (+ AMIKACIN NTM-PD [HCTM])
+    // =========================================================================
+    function renderAG() {
       const a = state.ag;
       const p = state.patient;
-      const ibw = calcIBW();
       const crcl = calcCrCl();
-      const isObese = p.abw > 1.2 * ibw;
-      const dosingWt = isObese ? ibw + 0.4 * (p.abw - ibw) : Math.min(p.abw, ibw);
-      const wtLabel = isObese ? 'AdjBW (>20% above IBW)' : (p.abw < ibw ? 'ABW (< IBW)' : 'IBW (≤ ABW)');
-
-      // NTM-PD calculated doses
+      const ibw = calcIBW();
+      const dosingWt = p.abw > 1.2 * ibw ? ibw + 0.4 * (p.abw - ibw) : Math.min(p.abw, ibw);
       const isElderly = p.age > 59;
-      const odDoseRaw = (isElderly ? 10 : 15) * dosingWt;
-      const odDose = Math.min(isElderly ? 750 : 1500, Math.round(odDoseRaw / 50) * 50);
-      const intLow = Math.round((15 * dosingWt) / 50) * 50;
-      const intHigh = Math.round((25 * dosingWt) / 50) * 50;
-
-      // Neonatal Gentamicin action helper (Modified from Neofax 2020)
-      let neoAction = 'Maintain';
-      let neoActionClass = 'bg-teal-50 border-teal-200 text-teal-900';
-      if (a.neoInterval === '24') {
-        if (a.neoTrough <= 2.0) { neoAction = 'Maintain 24 hourly'; }
-        else if (a.neoTrough <= 2.3) { neoAction = 'Change to 36 hourly'; neoActionClass = 'bg-amber-50 border-amber-200 text-amber-900'; }
-        else if (a.neoTrough <= 3.2) { neoAction = 'Change to 48 hourly'; neoActionClass = 'bg-amber-50 border-amber-200 text-amber-900'; }
-        else { neoAction = 'Withhold and repeat level after 24 hours'; neoActionClass = 'bg-rose-50 border-rose-200 text-rose-900'; }
-      } else if (a.neoInterval === '36') {
-        if (a.neoTrough <= 2.0) { neoAction = 'Maintain 36 hourly'; }
-        else if (a.neoTrough <= 2.3) { neoAction = 'Change to 48 hourly'; neoActionClass = 'bg-amber-50 border-amber-200 text-amber-900'; }
-        else { neoAction = 'Withhold and repeat level after 24 hours'; neoActionClass = 'bg-rose-50 border-rose-200 text-rose-900'; }
-      } else {
-        if (a.neoTrough <= 2.0) { neoAction = 'Maintain 48 hourly'; }
-        else { neoAction = 'Withhold and repeat level after 24 hours'; neoActionClass = 'bg-rose-50 border-rose-200 text-rose-900'; }
-      }
-
-      const peakTarget = a.drug === 'gent' ? [5, 10] : a.drug === 'amik' ? [20, 35] : (a.ntmMode === 'od' ? [25, 45] : [45, 65]);
-      const troughHigh = a.drug === 'gent' ? 1 : (a.drug === 'gent_neo' ? 2.0 : (a.drug === 'amik_ntm' && a.ntmMode === 'int' ? 2.3 : 5));
+      const odRate = isElderly ? 10 : 15;
+      const odCap = isElderly ? 750 : 1500;
+      const odDoseCalc = Math.min(odCap, Math.round((odRate * dosingWt) / 50) * 50);
+      const intDoseLow = Math.round((15 * dosingWt) / 50) * 50;
+      const intDoseHigh = Math.round((25 * dosingWt) / 50) * 50;
+      const ntmNewDose = a.ntmPeak > 0 ? Math.round((a.ntmDose * (a.ntmTargetPeak / a.ntmPeak)) / 50) * 50 : 0;
 
       return `
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4 text-[11px]">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-sm font-bold text-slate-900">Aminoglycosides (Gentamicin / Amikacin)</h2>
-            <div class="flex flex-wrap gap-1.5">
-              ${[['gent','Gentamicin'],['gent_neo','Gentamicin (Neonates)'],['amik','Amikacin'],['amik_ntm','Amikacin (NTM-PD)']].map(([k,l]) => `<button onclick="state.ag.drug='${k}';renderMain()" class="px-2.5 py-1.5 rounded-xl font-bold ${a.drug===k?'bg-teal-700 text-white':'bg-slate-100 text-slate-700'}">${l}</button>`).join('')}
+            <h2 class="text-sm font-bold text-slate-900">Aminoglycosides TDM</h2>
+            <div class="flex gap-1.5">
+              <button onclick="state.ag.drug='gent';renderMain()" class="px-2.5 py-1.5 rounded-xl font-bold ${a.drug==='gent'?'bg-teal-700 text-white':'bg-slate-100 text-slate-700'}">Gentamicin</button>
+              <button onclick="state.ag.drug='amik';renderMain()" class="px-2.5 py-1.5 rounded-xl font-bold ${a.drug==='amik'?'bg-teal-700 text-white':'bg-slate-100 text-slate-700'}">Amikacin (Std)</button>
+              <button onclick="state.ag.drug='amik_ntm';renderMain()" class="px-2.5 py-1.5 rounded-xl font-bold ${a.drug==='amik_ntm'?'bg-teal-700 text-white':'bg-slate-100 text-slate-700'}">Amikacin — NTM-PD [HCTM]</button>
             </div>
           </div>
 
-          ${a.drug === 'gent_neo' ? `
-            <!-- Gentamicin TDM in Neonates -->
-            <div class="p-4 rounded-xl bg-sky-50 border border-sky-200 space-y-3">
+          ${a.drug === 'amik_ntm' ? `
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h3 class="text-xs font-extrabold text-sky-950">Gentamicin TDM in Neonates</h3>
-                  <p class="text-[10px] text-sky-800">Target trough: <strong class="num">≤ 2.0 mg/L</strong> &bull; Draw immediately before dose (only if plan to continue antibiotics &gt;48 hours)</p>
-                </div>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white border border-sky-200 text-sky-900">Chloe_Prof Shareena_NICU_18062020</span>
-              </div>
-
-              <!-- Standard Dose Table -->
-              <div class="overflow-x-auto bg-white rounded-xl border border-sky-200 p-3">
-                <div class="font-bold text-slate-900 mb-2">Standard Dose Table</div>
-                <table class="w-full text-left border-collapse">
-                  <thead>
-                    <tr class="border-b border-slate-200 text-slate-500">
-                      <th class="py-1.5 pr-3 font-semibold">PMA (weeks)</th>
-                      <th class="py-1.5 pr-3 font-semibold">Post Natal (days)</th>
-                      <th class="py-1.5 pr-3 font-semibold">Dose (mg/kg)</th>
-                      <th class="py-1.5 pr-3 font-semibold">Interval (hours)</th>
-                      <th class="py-1.5 font-semibold">TDM Trough</th>
-                    </tr>
-                  </thead>
-                  <tbody class="divide-y divide-slate-100 text-slate-700 num">
-                    <tr>
-                      <td class="py-1.5 pr-3 font-semibold align-top" rowspan="3">≤ 29<div class="text-[10px] font-normal text-slate-500">or significant asphyxia, PDA, treatment with Ibuprofen</div></td>
-                      <td class="py-1.5 pr-3">0 – 7</td>
-                      <td class="py-1.5 pr-3 font-semibold">5</td>
-                      <td class="py-1.5 pr-3 font-semibold">48 *</td>
-                      <td class="py-1.5 text-teal-800 font-semibold">* Prior 2nd dose</td>
-                    </tr>
-                    <tr>
-                      <td class="py-1.5 pr-3">8 – 28</td>
-                      <td class="py-1.5 pr-3 font-semibold">4</td>
-                      <td class="py-1.5 pr-3 font-semibold">36</td>
-                      <td class="py-1.5 align-middle" rowspan="5">Prior 3rd dose</td>
-                    </tr>
-                    <tr>
-                      <td class="py-1.5 pr-3">≥ 29</td>
-                      <td class="py-1.5 pr-3 font-semibold">4</td>
-                      <td class="py-1.5 pr-3 font-semibold">24</td>
-                    </tr>
-                    <tr>
-                      <td class="py-1.5 pr-3 font-semibold align-top" rowspan="2">30 – 34</td>
-                      <td class="py-1.5 pr-3">0 – 7</td>
-                      <td class="py-1.5 pr-3 font-semibold">4.5</td>
-                      <td class="py-1.5 pr-3 font-semibold">36</td>
-                    </tr>
-                    <tr>
-                      <td class="py-1.5 pr-3">≥ 8</td>
-                      <td class="py-1.5 pr-3 font-semibold">4</td>
-                      <td class="py-1.5 pr-3 font-semibold">24</td>
-                    </tr>
-                    <tr>
-                      <td class="py-1.5 pr-3 font-semibold">≥ 35</td>
-                      <td class="py-1.5 pr-3">ALL</td>
-                      <td class="py-1.5 pr-3 font-semibold">4</td>
-                      <td class="py-1.5 pr-3 font-semibold">24</td>
-                    </tr>
-                  </tbody>
-                </table>
-                <div class="mt-2 pt-2 border-t border-slate-100 text-[10px] text-slate-600 space-y-0.5">
-                  <p>1) Levels should only be taken where there is a clear plan to continue antibiotics <strong>&gt; 48 hours</strong>.</p>
-                  <p>2) Take <strong>trough</strong> sample <strong>immediately before dose</strong>.</p>
-                  <p>3) Target trough <strong>≤ 2.0 mg/L</strong>.</p>
+                <div class="font-extrabold text-teal-950">Amikacin for NTM Pulmonary Disease in Adults [HCTM]</div>
+                <div class="flex gap-1">
+                  <button onclick="state.ag.ntmMode='od';renderMain()" class="px-2 py-1 rounded-lg font-bold ${a.ntmMode==='od'?'bg-teal-700 text-white':'bg-white border'}">Once Daily</button>
+                  <button onclick="state.ag.ntmMode='int';renderMain()" class="px-2 py-1 rounded-lg font-bold ${a.ntmMode==='int'?'bg-teal-700 text-white':'bg-white border'}">2–3×/week</button>
+                  <button onclick="state.ag.ntmMode='neb';renderMain()" class="px-2 py-1 rounded-lg font-bold ${a.ntmMode==='neb'?'bg-teal-700 text-white':'bg-white border'}">Nebulised</button>
                 </div>
               </div>
-
-              <!-- Interactive Trough Interval Adjustment Calculator -->
-              <div class="p-3 rounded-xl bg-white border border-sky-200 space-y-2.5">
-                <div class="font-bold text-slate-900">Guide on Dosing Interval Adjustment (Modified from Neofax 2020)</div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <label class="block">Current Dosing Interval
-                    <select onchange="state.ag.neoInterval=this.value;renderMain()" class="mt-1 w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white">
-                      <option value="24" ${a.neoInterval==='24'?'selected':''}>24 hourly</option>
-                      <option value="36" ${a.neoInterval==='36'?'selected':''}>36 hourly</option>
-                      <option value="48" ${a.neoInterval==='48'?'selected':''}>48 hourly</option>
-                    </select>
-                  </label>
-                  <label class="block">Measured Trough Level (mg/L)
-                    <input type="number" step="0.1" value="${a.neoTrough}" oninput="state.ag.neoTrough=+this.value;renderMain()" class="mt-1 w-full px-2.5 py-1.5 border border-slate-300 rounded-lg num bg-white"/>
-                  </label>
-                </div>
-                ${renderRangeBarSVG(a.neoTrough, 0, 5, 0, 2.0, 'mg/L', 'Neonatal Target Trough (≤ 2.0 mg/L)')}
-                <div class="p-2.5 rounded-xl border font-bold ${neoActionClass}">
-                  Suggested Action (${a.neoInterval} hourly): <span class="underline">${neoAction}</span>
-                </div>
-
-                <!-- Reference Tables for All 3 Intervals -->
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 pt-1 text-[10px]">
-                  <div class="p-2 rounded-lg bg-slate-50 border border-slate-200">
-                    <div class="font-bold text-slate-800 mb-1">Current @ 24 hourly</div>
-                    <table class="w-full text-left">
-                      <tr class="border-b border-slate-200 text-slate-500"><th>Trough (mg/L)</th><th>Action</th></tr>
-                      <tr><td class="num">≤ 2.0</td><td>Maintain</td></tr>
-                      <tr><td class="num">2.1 – 2.3</td><td>Change to 36 hourly</td></tr>
-                      <tr><td class="num">2.4 – 3.2</td><td>Change to 48 hourly</td></tr>
-                      <tr><td class="num">≥ 3.3</td><td>Withhold &amp; repeat after 24h</td></tr>
-                    </table>
-                  </div>
-                  <div class="p-2 rounded-lg bg-slate-50 border border-slate-200">
-                    <div class="font-bold text-slate-800 mb-1">Current @ 36 hourly</div>
-                    <table class="w-full text-left">
-                      <tr class="border-b border-slate-200 text-slate-500"><th>Trough (mg/L)</th><th>Action</th></tr>
-                      <tr><td class="num">≤ 2.0</td><td>Maintain</td></tr>
-                      <tr><td class="num">2.1 – 2.3</td><td>Change to 48 hourly</td></tr>
-                      <tr><td class="num">≥ 2.4</td><td>Withhold &amp; repeat after 24h</td></tr>
-                    </table>
-                  </div>
-                  <div class="p-2 rounded-lg bg-slate-50 border border-slate-200">
-                    <div class="font-bold text-slate-800 mb-1">Current @ 48 hourly</div>
-                    <table class="w-full text-left">
-                      <tr class="border-b border-slate-200 text-slate-500"><th>Trough (mg/L)</th><th>Action</th></tr>
-                      <tr><td class="num">≤ 2.0</td><td>Maintain</td></tr>
-                      <tr><td class="num">&gt; 2.0</td><td>Withhold &amp; repeat after 24h</td></tr>
-                    </table>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Management of High Trough Level & References -->
-              <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-1 text-amber-950">
-                <div class="font-bold">Management of High Trough Level</div>
-                <p>1) Adjust dosing interval accordingly.</p>
-                <p>2) Ensure trough is <strong>≤ 2.0 mg/L</strong> before re-dosing.</p>
-                <p>3) Arrange for hearing test (<strong>BSER</strong>) as outpatient.</p>
-                <p>4) Monitor RP (nephrotoxic) — consider discontinuing Gentamicin and changing to <strong>Cefotaxime</strong> if possible renal impairment (e.g., extreme prematurity, HIE, concurrent diuretics).</p>
-              </div>
-              <div class="p-3 rounded-xl bg-white border border-slate-200 text-[10px] text-slate-600 space-y-0.5">
-                <div class="font-bold text-slate-800">References:</div>
-                <p>1. Micromedex Neofax accessed on 18/6/2020.</p>
-                <p>2. Gomella Neonatology 7th Ed.</p>
-                <p>3. Neonatal Formulary 2015.</p>
-                <p>4. Gentamicin. West of Scotland Neonatal Parental Drug Monographs.</p>
-                <p>5. Gentamicin Neonatal. King Edward Memorial Hospital &amp; Perth Children’s Hospital.</p>
-              </div>
-            </div>
-          ` : a.drug === 'amik_ntm' ? `
-            <!-- HCTM Amikacin NTM-PD Protocol (8.12.26) -->
-            <div class="p-4 rounded-xl bg-teal-50 border border-teal-200 space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h3 class="text-xs font-extrabold text-teal-950">Amikacin for NTM Pulmonary Disease (HCTM Protocol 8.12.26)</h3>
-                  <p class="text-[10px] text-teal-800">Dosing Weight: <strong class="num">${fmt(dosingWt, 1)} kg</strong> (${wtLabel}) &bull; IBW: <strong class="num">${fmt(ibw, 1)} kg</strong> &bull; CrCl: <strong class="num">${fmt(crcl, 0)} mL/min</strong></p>
-                </div>
-                <div class="flex flex-wrap gap-1">
-                  ${[['od','Once Daily'],['int','Intermittent (2–3×/wk)'],['neb','Nebulised']].map(([k,l]) => `<button onclick="state.ag.ntmMode='${k}';renderMain()" class="px-2 py-1 rounded-lg font-bold text-[10px] ${a.ntmMode===k?'bg-teal-700 text-white':'bg-white text-teal-900 border border-teal-200'}">${l}</button>`).join('')}
-                </div>
+              <div class="p-2.5 rounded-lg bg-white border text-[10px]">
+                Dosing Weight: <strong class="num">${fmt(dosingWt,1)} kg</strong> (${p.abw > 1.2 * ibw ? 'AdjBW' : 'min(ABW, IBW)'}) &bull; Age: <strong>${p.age}y</strong> (${isElderly ? 'Elderly >59y: 10 mg/kg max 750 mg' : 'Adult: 15 mg/kg max 1.5 g'}) &bull; CrCl: <strong>${fmt(crcl,0)} mL/min</strong>
               </div>
               ${a.ntmMode === 'od' ? `
-                <div class="p-3 rounded-xl bg-white border border-teal-200 space-y-1.5">
-                  <div class="font-bold text-slate-900">Once Daily (IV / IM) — ${isElderly ? 'Elderly (>59 yrs): 10 mg/kg (max 750 mg OD)' : 'Adult: 15 mg/kg (max 1.5 g OD)'}</div>
-                  <p>Calculated Dose: <strong class="text-sm num text-teal-800">${odDose} mg OD</strong> (${isElderly ? '5–7×/wk; step down to 3×/wk after ≥2 mo' : '5–7×/wk; step down to 3×/wk after ≥2 mo or culture conversion'}).</p>
-                  <p class="text-slate-600"><strong>Renal Adjustment:</strong> CrCl ≥50: q24h &bull; 30–50: q36–48h or 3×/wk &bull; &lt;30: give 1 dose, sample at 48h &amp; re-dose when &lt;2.3 mg/L.</p>
+                <div class="p-3 rounded-lg bg-teal-50 border border-teal-200">
+                  Suggested OD Dose: <strong class="text-sm num">${odDoseCalc} mg IV/IM</strong> (${odRate} mg/kg, max ${odCap} mg) &bull; Interval: <strong>${crcl >= 50 ? '24-hourly' : crcl >= 30 ? '36–48 hrs or 3×/wk' : '1 dose, sample at 48h & re-dose when <2.3 mg/L'}</strong>
                 </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  <label>Current Dose (mg)<input type="number" step="50" value="${a.ntmDose}" oninput="state.ag.ntmDose=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg bg-white num"/></label>
+                  <label>Peak (mg/L)<input type="number" step="1" value="${a.ntmPeak}" oninput="state.ag.ntmPeak=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg bg-white num"/></label>
+                  <label>Target Peak<input type="number" step="1" value="${a.ntmTargetPeak}" oninput="state.ag.ntmTargetPeak=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg bg-white num"/></label>
+                  <label>Trough (mg/L)<input type="number" step="0.1" value="${a.ntmTrough}" oninput="state.ag.ntmTrough=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg bg-white num"/></label>
+                </div>
+                ${renderRangeBarSVG(a.ntmPeak, 0, 80, 25, 45, 'mg/L', 'NTM OD Peak (1h post-inf)')}
+                ${renderRangeBarSVG(a.ntmTrough, 0, 10, 0, 5, 'mg/L', 'NTM OD Trough (aim <2 mg/L)')}
+                <div class="p-2.5 rounded-lg bg-white border">Proportional Peak-Adjusted Dose: <strong class="num">${ntmNewDose} mg</strong></div>
               ` : a.ntmMode === 'int' ? `
-                <div class="p-3 rounded-xl bg-white border border-teal-200 space-y-1.5">
-                  <div class="font-bold text-slate-900">Intermittent (2–3×/week IV / IM) — 15–25 mg/kg</div>
-                  <p>Calculated Range: <strong class="text-sm num text-teal-800">${intLow}–${intHigh} mg</strong> 2–3×/week (e.g. Mon/Wed/Fri).</p>
-                  <p class="text-slate-600"><strong>Targets:</strong> Trough &lt;2.3 mg/L at 48–72h (strictly &lt;5 mg/L). Peak: NHS 45–65 mg/L (1h post-infusion) / BTS 65–80 mg/L.</p>
+                <div class="p-3 rounded-lg bg-teal-50 border border-teal-200">
+                  Intermittent (2–3×/wk) Dose (15–25 mg/kg): <strong class="text-sm num">${intDoseLow}–${intDoseHigh} mg IV/IM</strong> &bull; Peak target: <strong>45–65 mg/L</strong> (NHS) / <strong>65–80 mg/L</strong> (BTS) &bull; Trough: <strong>&lt;2.3 mg/L</strong> at 48–72h (strictly &lt;5).
                 </div>
               ` : `
-                <div class="p-3 rounded-xl bg-white border border-teal-200 space-y-1.5">
-                  <div class="font-bold text-slate-900">Nebulised Amikacin (NTM-PD Only)</div>
-                  <p><strong>Dose:</strong> 500 mg BD (dilute injectable amikacin with NaCl 0.9% to 4 mL; give bronchodilator prior).</p>
-                  <p class="text-slate-600"><strong>TDM:</strong> Not routinely required unless renal impairment (pre-dose trough &lt;5 mg/L at 1 week).</p>
+                <div class="p-3 rounded-lg bg-teal-50 border border-teal-200">
+                  Nebulised Amikacin: <strong>500 mg BD</strong> (reduce to 250–500 mg OD/BD if intolerant). Dilute with NaCl 0.9% to 4 mL. Give bronchodilator prior. Trough <strong>&lt;5 mg/L</strong> (monitor weekly if renal impairment).
                 </div>
               `}
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <label class="block">Measured Peak (mg/L)
-                  <input type="number" step="1" value="${a.ntmPeak}" oninput="state.ag.ntmPeak=+this.value;renderMain()" class="mt-1 w-full px-2.5 py-1.5 border border-slate-300 rounded-lg num bg-white"/>
-                </label>
-                <label class="block">Measured Trough (mg/L)
-                  <input type="number" step="0.1" value="${a.ntmTrough}" oninput="state.ag.ntmTrough=+this.value;renderMain()" class="mt-1 w-full px-2.5 py-1.5 border border-slate-300 rounded-lg num bg-white"/>
-                </label>
-              </div>
-              ${renderRangeBarSVG(a.ntmPeak, 0, 90, peakTarget[0], peakTarget[1], 'mg/L', `NTM-PD Peak Target (${peakTarget[0]}–${peakTarget[1]} mg/L)`)}
-              ${renderRangeBarSVG(a.ntmTrough, 0, 10, 0, troughHigh, 'mg/L', `NTM-PD Trough Target (<${troughHigh} mg/L)`)}
             </div>
           ` : `
-            <!-- Standard Adult Gentamicin / Amikacin -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-xl bg-slate-50 border border-slate-200">
-              <label class="block">Peak Level (mg/L)
-                <input type="number" step="0.5" value="${a.peak}" oninput="state.ag.peak=+this.value;renderMain()" class="mt-1 w-full px-2.5 py-1.5 border border-slate-300 rounded-lg num bg-white"/>
-              </label>
-              <label class="block">Trough Level (mg/L)
-                <input type="number" step="0.1" value="${a.trough}" oninput="state.ag.trough=+this.value;renderMain()" class="mt-1 w-full px-2.5 py-1.5 border border-slate-300 rounded-lg num bg-white"/>
-              </label>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <label>Current Dose (mg)<input type="number" step="10" value="${a.dose}" oninput="state.ag.dose=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/></label>
+              <label>Peak (mg/L)<input type="number" step="0.5" value="${a.peak}" oninput="state.ag.peak=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/></label>
+              <label>Target Peak<input type="number" step="0.5" value="${a.targetPeak}" oninput="state.ag.targetPeak=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/></label>
+              <label>Trough (mg/L)<input type="number" step="0.1" value="${a.trough}" oninput="state.ag.trough=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/></label>
             </div>
-            ${renderRangeBarSVG(a.peak, 0, a.drug === 'gent' ? 15 : 45, peakTarget[0], peakTarget[1], 'mg/L', `${a.drug === 'gent' ? 'Gentamicin' : 'Amikacin'} Peak Target (${peakTarget[0]}–${peakTarget[1]} mg/L)`)}
-            ${renderRangeBarSVG(a.trough, 0, 8, 0, troughHigh, 'mg/L', `Trough Target (<${troughHigh} mg/L)`)}
+            ${renderRangeBarSVG(a.trough, 0, a.drug==='gent'?4:10, 0, a.drug==='gent'?1:5, 'mg/L', a.drug==='gent'?'Gentamicin Trough':'Amikacin Trough')}
+            <div class="p-3 rounded-xl bg-teal-50 border border-teal-200">
+              Proportional Dose: <strong class="num">${a.peak > 0 ? fmt(a.dose * (a.targetPeak / a.peak), 0) : '—'} mg</strong>
+            </div>
           `}
-
-          ${renderSimulatedGraphSVG(
-            a.drug === 'amik_ntm' ? `Simulated Amikacin NTM-PD (${a.ntmMode.toUpperCase()}) Curve` : (a.drug === 'gent_neo' ? `Simulated Neonatal Gentamicin (${a.neoInterval}h) Curve` : 'Simulated Aminoglycoside Curve'),
-            a.drug === 'amik_ntm' ? a.ntmPeak : (a.drug === 'gent_neo' ? a.neoTrough * 3 : a.peak),
-            a.drug === 'gent_neo' ? 8 : 2.5,
-            a.drug === 'gent_neo' ? Number(a.neoInterval) : (a.drug === 'amik_ntm' && a.ntmMode === 'int' ? 48 : 24),
-            a.drug === 'gent_neo' ? 0 : troughHigh,
-            a.drug === 'gent_neo' ? 2.0 : peakTarget[1],
-            'mg/L',
-            a.drug === 'gent_neo' ? Number(a.neoInterval) * 2 : (a.drug === 'amik_ntm' && a.ntmMode === 'int' ? 72 : 48)
-          )}
         </div>
       `;
     }
 
-    function renderAsm() {
-      const s = state.asm;
-      const alb = state.patient.albumin || 35;
-      const wt = state.patient.abw;
-      const corrPht = s.measuredPht / (0.2 * (alb / 10) + 0.1);
-      const phtLoad = Math.min(2000, Math.round(20 * wt));
-      const phtMinTime = Math.ceil(phtLoad / 50);
+    // =========================================================================
+    // TAB 5: ANTISEIZURE (ASMs)
+    // =========================================================================
+    function renderASM() {
+      const a = state.asm;
+      const p = state.patient;
+      const phtCorr = p.albumin > 0 ? a.measuredPht / ((0.2 * (p.albumin / 10)) + 0.1) : a.measuredPht;
+      const seLoadExact = 20 * p.abw;
+      const seLoadCapped = Math.min(2000, Math.round(seLoadExact / 50) * 50);
+      const seRateClamped = Math.min(50, Math.max(10, Number(a.seRate) || 50));
+      const seInfMin = seRateClamped > 0 ? Math.ceil(seLoadCapped / seRateClamped) : 0;
 
-      // Carbamazepine PK (CPPH 3rd Ed pp. 128-143)
-      const cbzClFactor = s.cbzPop === 'adult_mono' ? 0.064 : s.cbzPop === 'adult_poly' ? 0.10 : 0.11;
-      const cbzF = 0.8, cbzS = 1.0;
-      const cbzEstCL = cbzClFactor * wt;
-      const cbzInitDose = (cbzEstCL * s.cbzTargetCss * s.cbzInterval) / (cbzS * cbzF);
-      const cbzInitTDD = cbzInitDose * (24 / s.cbzInterval);
-      const cbzPtCL = s.cbzLevel > 0 ? (cbzS * cbzF * s.cbzCurrentDose) / (s.cbzInterval * s.cbzLevel) : 0;
-      const cbzNewDose = (cbzPtCL * s.cbzTargetCss * s.cbzInterval) / (cbzS * cbzF);
-      const cbzNewTDD = cbzNewDose * (24 / s.cbzInterval);
+      const cbzCl = (a.cbzLevel > 0 && a.cbzInterval > 0) ? (0.8 * a.cbzCurrentDose) / (a.cbzInterval * a.cbzLevel) : 0;
+      const cbzNewDose = Math.round(((cbzCl * a.cbzTargetCss * a.cbzInterval) / 0.8) / 100) * 100;
+      const cbzNewTdd = Math.round(((cbzCl * a.cbzTargetCss * 24) / 0.8) / 200) * 200;
 
-      // Valproic Acid PK (CPPH 3rd Ed pp. 179-199)
-      const vpaF = s.vpaFormulation === 'er' ? 0.85 : 1.0;
-      const vpaS = 1.0;
-      const vpaTarget = s.vpaIndication === 'psych' ? [50, 125] : [50, 100];
-      const vpaClMap = {
-        adult_mono: { cl: 10, vd: 0.15, label: 'Adult Monotherapy (7–12 mL/kg/hr)' },
-        adult_poly: { cl: 16.5, vd: 0.15, label: 'Adult Polytherapy (15–18 mL/kg/hr)' },
-        paed_mono:  { cl: 15, vd: 0.22, label: 'Paediatric Monotherapy (10–20 mL/kg/hr)' },
-        paed_poly:  { cl: 25, vd: 0.22, label: 'Paediatric Polytherapy (20–30 mL/kg/hr)' },
-        liver:      { cl: 3.5, vd: 0.15, label: 'Liver Dysfunction (3–4 mL/kg/hr)' },
-      };
-      const vpaPopObj = vpaClMap[s.vpaPop] || vpaClMap.adult_mono;
-      const vpaEstCL = (vpaPopObj.cl * wt) / 1000;
-      const vpaEstVd = vpaPopObj.vd * wt;
-      const vpaKe = vpaEstVd > 0 ? vpaEstCL / vpaEstVd : 0;
-      const vpaTHalf = vpaKe > 0 ? 0.693 / vpaKe : 0;
-      const vpaLD = (s.vpaTargetCss * vpaEstVd) / (vpaS * vpaF);
-      const vpaInitMD = (vpaEstCL * s.vpaTargetCss * s.vpaInterval) / (vpaS * vpaF);
-      const vpaInitTDD = vpaInitMD * (24 / s.vpaInterval);
-      const vpaPtCL = s.vpaLevel > 0 ? (vpaS * vpaF * s.vpaCurrentDose) / (s.vpaLevel * s.vpaInterval) : 0;
-      const vpaNewMD = (vpaPtCL * s.vpaTargetCss * s.vpaInterval) / (vpaS * vpaF);
-      const vpaNewTDD = vpaNewMD * (24 / s.vpaInterval);
+      const vpaF = a.vpaFormulation === 'er' ? 0.85 : 1.0;
+      const vpaHigh = a.vpaIndication === 'psych' ? 125 : 100;
+      const vpaCl = (a.vpaLevel > 0 && a.vpaInterval > 0) ? (vpaF * a.vpaCurrentDose) / (a.vpaLevel * a.vpaInterval) : 0;
+      const vpaNewDose = Math.round(((vpaCl * a.vpaTargetCss * a.vpaInterval) / vpaF) / 100) * 100;
+      const vpaNewTdd = Math.round(((vpaCl * a.vpaTargetCss * 24) / vpaF) / 200) * 200;
+
+      // Phenobarbitone (CPPH 3rd Ed p. 156: S = 0.91, F = 1.0)
+      const pbS = 0.91;
+      const pbClDay = a.pbLevel > 0 ? (pbS * 1.0 * a.pbCurrentDose) / a.pbLevel : 0;
+      const pbClHr = pbClDay / 24;
+      const pbNewTddExact = (pbClDay * a.pbTargetCss) / pbS;
+      const pbNewTddRound = Math.round(pbNewTddExact / 30) * 30;
+      const pbNewBd = Math.round((pbNewTddExact / 2) / 15) * 15;
 
       return `
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4 text-[11px]">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-sm font-bold text-slate-900">Antiseizure Medications (ASMs)</h2>
             <div class="flex flex-wrap gap-1.5">
-              ${[['phenytoin','Phenytoin'],['carbamazepine','Carbamazepine'],['valproate','Valproate'],['phenobarbital','Phenobarbitone']].map(([k,l]) => `<button onclick="state.asm.drug='${k}';renderMain()" class="px-2.5 py-1.5 rounded-xl font-bold ${s.drug===k?'bg-teal-700 text-white':'bg-slate-100 text-slate-700'}">${l}</button>`).join('')}
-            </div>
-          </div>
-          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-            ${s.drug === 'phenytoin' ? `
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <label class="block flex-1 max-w-xs">Measured Phenytoin (mg/L)
-                  <input type="number" step="0.5" value="${s.measuredPht}" oninput="state.asm.measuredPht=+this.value;renderMain()" class="mt-1 w-full px-2.5 py-1.5 border rounded-lg num bg-white"/>
-                </label>
-                <a href="https://www.rightdecisions.scot.nhs.uk/tam-treatments-and-medicines-nhs-highland/adult-therapeutic-guidelines/nervous-system/seizures-guidelines/phenytoin-dose-calculations-guidelines/" target="_blank" rel="noopener noreferrer" class="text-[10px] font-semibold text-teal-700 underline hover:text-teal-900">NHS Highland TAM Phenytoin Guidelines</a>
-              </div>
-              <div class="p-2.5 rounded-lg bg-teal-50 border border-teal-200">Winter-Tozer Corrected (Albumin ${alb} g/L): <strong class="num text-teal-900">${fmt(corrPht,1)} mg/L</strong></div>
-              ${renderRangeBarSVG(corrPht, 0, 30, 10, 20, 'mg/L', 'Corrected Phenytoin Target (10–20 mg/L)')}
-              <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 space-y-1.5 text-amber-950">
-                <div class="font-bold">IV Phenytoin Loading Dose — Status Epilepticus (Adults)</div>
-                <p>• <strong>Loading Dose (20 mg/kg IV STAT, max 2,000 mg):</strong> <strong class="text-sm num text-teal-900">${phtLoad} mg IV</strong> (for ${fmt(wt,1)} kg)</p>
-                <p>• <strong>Maximum Infusion Rate:</strong> <strong>50 mg/min</strong> (minimum infusion time: <strong class="num">${phtMinTime} min</strong>)</p>
-                <p>• <strong>Monitoring:</strong> Continuous ECG, blood pressure, and respiratory monitoring are essential during administration.</p>
-                <p class="text-[10px] text-amber-900 pt-1">Refs: Neurocritical Care Society ENLS v5.0; Leeds Teaching Hospitals NHS Trust (Nov 2025).</p>
-              </div>
-            ` : s.drug === 'carbamazepine' ? `
-              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
-                <div>
-                  <h3 class="text-xs font-extrabold text-teal-950">Carbamazepine (CBZ) — CPPH 3rd Ed pp. 128–143</h3>
-                  <p class="text-[10px] text-slate-600">F = 0.8 &bull; S = 1.0 &bull; Target: 4–12 mg/L</p>
-                </div>
-                <span class="px-2 py-0.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 font-semibold text-[10px]">Auto-induction: 2–3 wks at initiation</span>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                <label>Population (Post-induction CL)
-                  <select onchange="state.asm.cbzPop=this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg bg-white">
-                    <option value="adult_mono" ${s.cbzPop==='adult_mono'?'selected':''}>Adult Monotherapy (0.064 L/kg/hr)</option>
-                    <option value="adult_poly" ${s.cbzPop==='adult_poly'?'selected':''}>Adult Polytherapy (0.10 L/kg/hr)</option>
-                    <option value="child_mono" ${s.cbzPop==='child_mono'?'selected':''}>Children Monotherapy (0.11 L/kg/hr)</option>
-                  </select>
-                </label>
-                <label>Target Css (mg/L)
-                  <input type="number" step="0.5" value="${s.cbzTargetCss}" oninput="state.asm.cbzTargetCss=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num bg-white"/>
-                </label>
-                <label>Interval, τ (hrs)
-                  <select onchange="state.asm.cbzInterval=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg bg-white num">
-                    <option value="8" ${s.cbzInterval===8?'selected':''}>8 hr (TDS)</option>
-                    <option value="12" ${s.cbzInterval===12?'selected':''}>12 hr (BD)</option>
-                    <option value="24" ${s.cbzInterval===24?'selected':''}>24 hr (OD)</option>
-                  </select>
-                </label>
-              </div>
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div class="p-3 rounded-xl bg-teal-50 border border-teal-200 space-y-1.5">
-                  <div class="font-bold text-teal-900">1. Dose Initiation (Population PK)</div>
-                  <p class="text-slate-700">CL = ${cbzClFactor} × ${fmt(wt,1)} kg = <strong class="num text-teal-900">${fmt(cbzEstCL,2)} L/hr</strong></p>
-                  <div class="p-2.5 rounded-lg bg-white border border-teal-200">
-                    <div class="text-base font-extrabold text-teal-800 num">${fmt(cbzInitDose,0)} mg q${s.cbzInterval}h</div>
-                    <div class="text-[10px] text-slate-500 num">TDD: <strong>${fmt(cbzInitTDD,0)} mg/day</strong></div>
-                  </div>
-                  <p class="text-[10px] text-slate-600">Start ¼–⅓ of maintenance dose and titrate every 1–2 wks to avoid early CNS toxicity.</p>
-                </div>
-                <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-2">
-                  <div class="font-bold text-slate-900">2. Dose Adjustment (Steady State)</div>
-                  <div class="grid grid-cols-2 gap-2">
-                    <label>Current (mg/dose)<input type="number" step="50" value="${s.cbzCurrentDose}" oninput="state.asm.cbzCurrentDose=+this.value;renderMain()" class="mt-1 w-full px-2 py-1 border rounded-lg num bg-white"/></label>
-                    <label>Measured Css (mg/L)<input type="number" step="0.1" value="${s.cbzLevel}" oninput="state.asm.cbzLevel=+this.value;renderMain()" class="mt-1 w-full px-2 py-1 border rounded-lg num bg-white"/></label>
-                  </div>
-                  ${renderRangeBarSVG(s.cbzLevel, 0, 20, 4, 12, 'mg/L', 'Measured CBZ Trough')}
-                  <div class="text-[10px] text-slate-600">Patient CL: <strong class="num text-slate-900">${fmt(cbzPtCL,2)} L/hr</strong> &rarr; New Dose: <strong class="num text-teal-800">${fmt(cbzNewDose,0)} mg q${s.cbzInterval}h</strong> (TDD ${fmt(cbzNewTDD,0)} mg/day)</div>
-                </div>
-              </div>
-            ` : s.drug === 'valproate' ? `
-              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
-                <div>
-                  <h3 class="text-xs font-extrabold text-teal-950">Valproic Acid (VPA) — CPPH 3rd Ed pp. 179–199</h3>
-                  <p class="text-[10px] text-slate-600">S = 1.0 &bull; F = ${vpaF} (${s.vpaFormulation === 'er' ? 'Extended-Release 0.8–0.9' : 'IR / EC / IV = 1.0'})</p>
-                </div>
-                ${alb < 30 ? `<span class="px-2 py-0.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-900 font-bold text-[10px]">⚠ Albumin &lt;30 g/L: High free fraction!</span>` : ''}
-              </div>
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                <label>Indication
-                  <select onchange="state.asm.vpaIndication=this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg bg-white">
-                    <option value="seizure" ${s.vpaIndication==='seizure'?'selected':''}>Seizures (50–100 mg/L)</option>
-                    <option value="psych" ${s.vpaIndication==='psych'?'selected':''}>Psychiatric (50–125 mg/L)</option>
-                  </select>
-                </label>
-                <label>Population
-                  <select onchange="state.asm.vpaPop=this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg bg-white">
-                    ${Object.entries(vpaClMap).map(([k,o]) => `<option value="${k}" ${s.vpaPop===k?'selected':''}>${o.label}</option>`).join('')}
-                  </select>
-                </label>
-                <label>Formulation
-                  <select onchange="state.asm.vpaFormulation=this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg bg-white">
-                    <option value="ir" ${s.vpaFormulation==='ir'?'selected':''}>IR / EC / IV (F = 1.0)</option>
-                    <option value="er" ${s.vpaFormulation==='er'?'selected':''}>Extended-Release (F = 0.85)</option>
-                  </select>
-                </label>
-                <label>Target Css (mg/L)
-                  <input type="number" step="5" value="${s.vpaTargetCss}" oninput="state.asm.vpaTargetCss=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num bg-white"/>
-                </label>
-              </div>
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div class="p-3 rounded-xl bg-teal-50 border border-teal-200 space-y-1.5">
-                  <div class="font-bold text-teal-900">1. Dose Initiation (Population PK)</div>
-                  <p class="text-slate-700 num">CL: <strong>${fmt(vpaEstCL,2)} L/hr</strong> &bull; Vd: <strong>${fmt(vpaEstVd,1)} L</strong> &bull; t½: <strong>${fmt(vpaTHalf,1)} hr</strong></p>
-                  <div class="grid grid-cols-2 gap-2">
-                    <div class="p-2 rounded-lg bg-white border border-teal-200">
-                      <div class="text-[10px] text-slate-500">Loading Dose</div>
-                      <div class="text-sm font-extrabold text-teal-800 num">${fmt(vpaLD,0)} mg</div>
-                    </div>
-                    <div class="p-2 rounded-lg bg-white border border-teal-200">
-                      <div class="text-[10px] text-slate-500">Maint (q${s.vpaInterval}h)</div>
-                      <div class="text-sm font-extrabold text-teal-800 num">${fmt(vpaInitMD,0)} mg</div>
-                    </div>
-                  </div>
-                  <p class="text-[10px] text-slate-600 num">TDD: <strong>${fmt(vpaInitTDD,0)} mg/day</strong> &bull; SS: 2–4 days.</p>
-                </div>
-                <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-2">
-                  <div class="font-bold text-slate-900">2. Dose Adjustment (Steady State)</div>
-                  <div class="grid grid-cols-3 gap-2">
-                    <label>Dose (mg)<input type="number" step="100" value="${s.vpaCurrentDose}" oninput="state.asm.vpaCurrentDose=+this.value;renderMain()" class="mt-1 w-full px-2 py-1 border rounded-lg num bg-white"/></label>
-                    <label>Interval (hr)
-                      <select onchange="state.asm.vpaInterval=+this.value;renderMain()" class="mt-1 w-full px-2 py-1 border rounded-lg bg-white num">
-                        <option value="8" ${s.vpaInterval===8?'selected':''}>8</option>
-                        <option value="12" ${s.vpaInterval===12?'selected':''}>12</option>
-                        <option value="24" ${s.vpaInterval===24?'selected':''}>24</option>
-                      </select>
-                    </label>
-                    <label>Css (mg/L)<input type="number" step="1" value="${s.vpaLevel}" oninput="state.asm.vpaLevel=+this.value;renderMain()" class="mt-1 w-full px-2 py-1 border rounded-lg num bg-white"/></label>
-                  </div>
-                  ${renderRangeBarSVG(s.vpaLevel, 0, 160, vpaTarget[0], vpaTarget[1], 'mg/L', `VPA Target (${s.vpaIndication === 'psych' ? 'Psychiatric' : 'Seizures'})`)}
-                  <div class="text-[10px] text-slate-600">Patient CL: <strong class="num text-slate-900">${fmt(vpaPtCL,2)} L/hr</strong> &rarr; New Dose: <strong class="num text-teal-800">${fmt(vpaNewMD,0)} mg q${s.vpaInterval}h</strong> (TDD ${fmt(vpaNewTDD,0)} mg/day)</div>
-                </div>
-              </div>
-              <div class="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-950 text-[10px]">
-                <strong>Safety Alert:</strong> Avoid concomitant <strong>carbapenems</strong> (markedly decrease VPA levels within 1–7 days). Severe toxicity (&gt;450 mg/L): consider IV L-Carnitine 100 mg/kg (max 6 g) over 30 min.
-              </div>
-            ` : `
-              <label class="block max-w-xs">Phenobarbitone Level (mg/L)<input type="number" step="1" value="${s.pbLevel}" oninput="state.asm.pbLevel=+this.value;renderMain()" class="mt-1 w-full px-2.5 py-1.5 border rounded-lg num bg-white"/></label>
-              ${renderRangeBarSVG(s.pbLevel, 0, 60, 15, 40, 'mg/L', 'Target (15–40 mg/L)')}
-            `}
-          </div>
-          ${renderSimulatedGraphSVG('Simulated ASM Steady-State Curve', s.drug==='phenytoin'?corrPht:s.drug==='carbamazepine'?s.cbzLevel:s.drug==='valproate'?s.vpaLevel:s.pbLevel, 16, 12, s.drug==='valproate'?vpaTarget[0]:s.drug==='phenobarbital'?15:s.drug==='carbamazepine'?4:10, s.drug==='valproate'?vpaTarget[1]:s.drug==='phenobarbital'?40:s.drug==='carbamazepine'?12:20, 'mg/L', 48)}
-        </div>
-      `;
-    }
-
-    // =========================================================================
-    // TAB 6–11: CARDIO, ASTHMA/PSYCH, IMMUNOSUPPRESSANTS, ANTIFUNGALS, TOX, ANTIDOTES
-    // =========================================================================
-    function renderCardio() {
-      const c = state.cv;
-      const crcl = calcCrCl();
-      const wt = state.patient.abw;
-      const target = c.digIndication === 'hf' ? [0.5, 0.9] : [0.8, 1.2];
-      const newDose = c.digoxinLevel > 0 ? c.digCurrentDose * (c.digTargetCss / c.digoxinLevel) : 0;
-      const newDoseMcg = newDose * 1000;
-      const estVd = 3.8 * wt + 3.1 * crcl;
-      const estLdMcg = (c.digTargetCss * estVd) / 0.7;
-
-      return `
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4 text-[11px]">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-sm font-bold text-slate-900">Cardio — Digoxin TDM (CPPH 3rd Ed p. 333 &bull; Plain 2.5 mL)</h2>
-            <div class="flex gap-1.5">
-              <button onclick="state.cv.digIndication='hf';state.cv.digTargetCss=0.7;renderMain()" class="px-2.5 py-1 rounded-lg font-bold ${c.digIndication==='hf'?'bg-teal-700 text-white':'bg-slate-100 text-slate-700'}">HF (0.5–0.9)</button>
-              <button onclick="state.cv.digIndication='af';state.cv.digTargetCss=1.0;renderMain()" class="px-2.5 py-1 rounded-lg font-bold ${c.digIndication==='af'?'bg-teal-700 text-white':'bg-slate-100 text-slate-700'}">AF (0.8–1.2)</button>
-            </div>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="p-4 rounded-xl bg-teal-50 border border-teal-200 space-y-2.5">
-              <h3 class="font-bold text-teal-900 text-xs">Digoxin Level &amp; Proportional Dose Adjustment</h3>
-              <div class="grid grid-cols-3 gap-2">
-                <label>Current (mg/day)<input type="number" step="0.0625" value="${c.digCurrentDose}" oninput="state.cv.digCurrentDose=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num bg-white"/></label>
-                <label>Measured (µg/L)<input type="number" step="0.1" value="${c.digoxinLevel}" oninput="state.cv.digoxinLevel=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num bg-white"/></label>
-                <label>Target (µg/L)<input type="number" step="0.1" value="${c.digTargetCss}" oninput="state.cv.digTargetCss=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num bg-white"/></label>
-              </div>
-              ${renderRangeBarSVG(c.digoxinLevel, 0, 2.5, target[0], target[1], 'µg/L', `Digoxin (${c.digIndication === 'hf' ? 'Heart Failure' : 'Atrial Fibrillation'})`)}
-              <div class="p-2.5 rounded-lg bg-white border border-teal-200">
-                <div class="text-[10px] text-slate-500">Proportional Maintenance Dose</div>
-                <div class="text-base font-extrabold text-teal-800 num">${fmt(newDose, 3)} mg/day <span class="text-xs font-semibold text-slate-500">(${fmt(newDoseMcg,0)} mcg/day)</span></div>
-                <div class="text-[10px] text-slate-500 mt-0.5">Est. Oral Digitalising Dose (approx.): <strong class="num">${fmt(estLdMcg,0)} mcg</strong> (CrCl ${fmt(crcl,0)} mL/min)</div>
-              </div>
-              <p class="text-slate-600"><strong>Sampling:</strong> Draw <strong>≥6–8 hrs post-dose</strong> (after tissue distribution; steady state 5–7 days, longer in renal impairment).</p>
-            </div>
-            <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
-              <h3 class="font-bold text-amber-950 text-xs">Electrolyte Targets &amp; Digoxin Toxicity Risk</h3>
-              <div class="p-2.5 rounded-lg bg-white border border-amber-200">
-                <strong>Target Potassium (K⁺):</strong> <span class="num font-bold text-teal-800">4.0–5.0 mmol/L</span> (keep ≥4.0 mmol/L) &bull;
-                <strong>Target Magnesium (Mg²⁺):</strong> <span class="num font-bold text-teal-800">0.8–1.0 mmol/L</span>
-              </div>
-              <p>• <strong>Hypokalaemia (Low K⁺):</strong> K⁺ and digoxin compete for the same binding site on the myocardial <strong>Na⁺/K⁺-ATPase pump</strong>. Low K⁺ allows increased digoxin binding, precipitating life-threatening arrhythmias even at normal serum levels.</p>
-              <p>• <strong>Hypomagnesaemia (Low Mg²⁺):</strong> Mg²⁺ is a required cofactor for Na⁺/K⁺-ATPase function and promotes renal K⁺ retention. Low Mg²⁺ sensitises the myocardium to digoxin-induced arrhythmias and causes refractory hypokalaemia.</p>
-              <p>• <strong>Hypercalcaemia (High Ca²⁺):</strong> Digoxin already increases intracellular Ca²⁺. Elevated serum Ca²⁺ has a synergistic effect that increases myocardial automaticity and triggered activity, risking severe arrhythmias (avoid rapid IV calcium).</p>
-            </div>
-          </div>
-          ${renderSimulatedGraphSVG('Simulated Digoxin Curve', c.digoxinLevel, 36, 24, target[0], target[1], 'µg/L', 72)}
-        </div>
-      `;
-    }
-
-    function renderAsthma() {
-      const c = state.cv;
-      const crcl = calcCrCl();
-      const liTarget = c.liIndication === 'maint' ? [0.6, 1.0] : [0.8, 1.2];
-      const liNewDose = c.lithiumLevel > 0 ? c.liCurrentDose * (c.liTargetCss / c.lithiumLevel) : 0;
-      const liNewRound = Math.round(liNewDose / 150) * 150;
-
-      return `
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4 text-[11px]">
-          <h2 class="text-sm font-bold text-slate-900">Asthma &amp; Psychiatry — Theophylline &amp; Lithium</h2>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-              <h3 class="font-bold text-slate-900 text-xs">Theophylline (Plain 2.5 mL)</h3>
-              <label class="block">Level (mg/L)<input type="number" step="1" value="${c.theophyllineLevel}" oninput="state.cv.theophyllineLevel=+this.value;renderMain()" class="mt-1 w-full px-2.5 py-1.5 border rounded-lg num bg-white"/></label>
-              ${renderRangeBarSVG(c.theophyllineLevel, 0, 30, 10, 20, 'mg/L', 'Target (10–20 mg/L)')}
-              <p class="text-slate-600">Pre-dose trough (SR formulation: 4–8 hr post-dose).</p>
-            </div>
-            <div class="p-4 rounded-xl bg-teal-50 border border-teal-200 space-y-2.5">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <h3 class="font-bold text-teal-900 text-xs">Lithium (CPPH 3rd Ed p. 352 &bull; Plain 2.5 mL)</h3>
-                <div class="flex gap-1">
-                  <button onclick="state.cv.liIndication='maint';state.cv.liTargetCss=0.8;renderMain()" class="px-2 py-0.5 rounded-md text-[10px] font-bold ${c.liIndication==='maint'?'bg-teal-700 text-white':'bg-white text-teal-900 border border-teal-200'}">Maint</button>
-                  <button onclick="state.cv.liIndication='acute';state.cv.liTargetCss=1.0;renderMain()" class="px-2 py-0.5 rounded-md text-[10px] font-bold ${c.liIndication==='acute'?'bg-teal-700 text-white':'bg-white text-teal-900 border border-teal-200'}">Acute</button>
-                </div>
-              </div>
-              <div class="grid grid-cols-3 gap-2">
-                <label>Current (mg/d)<input type="number" step="150" value="${c.liCurrentDose}" oninput="state.cv.liCurrentDose=+this.value;renderMain()" class="mt-1 w-full px-2 py-1 border rounded-lg num bg-white"/></label>
-                <label>Measured<input type="number" step="0.1" value="${c.lithiumLevel}" oninput="state.cv.lithiumLevel=+this.value;renderMain()" class="mt-1 w-full px-2 py-1 border rounded-lg num bg-white"/></label>
-                <label>Target<input type="number" step="0.1" value="${c.liTargetCss}" oninput="state.cv.liTargetCss=+this.value;renderMain()" class="mt-1 w-full px-2 py-1 border rounded-lg num bg-white"/></label>
-              </div>
-              ${renderRangeBarSVG(c.lithiumLevel, 0, 2.5, liTarget[0], liTarget[1], 'mmol/L', `Lithium (${c.liIndication === 'maint' ? 'Maint' : 'Acute Mania'})`)}
-              <div class="p-2.5 rounded-lg bg-white border border-teal-200">
-                <div class="text-[10px] text-slate-500">Suggested Daily Dose (Lithium Carbonate)</div>
-                <div class="text-sm font-extrabold text-teal-800 num">${liNewRound} mg/day <span class="text-[10px] font-normal text-slate-500">(raw ${fmt(liNewDose,0)} mg/d)</span></div>
-              </div>
-              <p class="text-[10px] text-slate-600">Draw <strong>12 hrs post-evening dose</strong> at SS (5–7d). CrCl: <strong class="num">${fmt(crcl,0)} mL/min</strong>. Avoid NSAIDs/ACEi/ARBs/thiazides.</p>
-            </div>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            ${renderSimulatedGraphSVG('Theophylline Curve', c.theophyllineLevel, 8, 12, 10, 20, 'mg/L', 36)}
-            ${renderSimulatedGraphSVG('Lithium Curve', c.lithiumLevel, 24, 12, liTarget[0], liTarget[1], 'mmol/L', 48)}
-          </div>
-        </div>
-      `;
-    }
-
-    function renderImm() {
-      const i = state.imm;
-      const drugMeta = {
-        tacro: { name: 'Tacrolimus', unit: 'ng/mL', tube: 'EDTA 2.5 mL', tHalf: 12 },
-        csa:   { name: 'Cyclosporine (C0)', unit: 'µg/L', tube: 'EDTA 2.5 mL', tHalf: 8.4 },
-        siro:  { name: 'Sirolimus', unit: 'ng/mL', tube: 'EDTA plasma', tHalf: 62 },
-        ever:  { name: 'Everolimus', unit: 'ng/mL', tube: 'EDTA whole blood 3 mL', tHalf: 30 },
-        mpa:   { name: 'Mycophenolic Acid (MPA)', unit: 'mg/L', tube: 'EDTA plasma 3 mL', tHalf: 17 },
-      };
-
-      // Organ & Post-Transplant Specific C0 Targets from CPPH 3rd Ed (2026)
-      const organOptions = {
-        csa: [
-          { id: 'bmt_ind', label: 'Bone Marrow Transplant — Induction (IV)', low: 200, high: 400, max: 500 },
-          { id: 'bmt_mnt', label: 'Bone Marrow Transplant — Maintenance (PO)', low: 150, high: 200, max: 300 },
-          { id: 'heart_0_2', label: 'Heart Transplant (with mTORi) — 0–2 mo', low: 150, high: 350, max: 450 },
-          { id: 'heart_3_6', label: 'Heart Transplant (with mTORi) — 3–6 mo', low: 75, high: 200, max: 300 },
-          { id: 'heart_6p',  label: 'Heart Transplant (with mTORi) — >6 mo', low: 50, high: 100, max: 200 },
-          { id: 'kidney_0_2', label: 'Kidney Transplant (Adult) — 0–2 mo', low: 200, high: 300, max: 400 },
-          { id: 'kidney_3_6', label: 'Kidney Transplant (Adult) — 3–6 mo', low: 150, high: 200, max: 300 },
-          { id: 'kidney_6p',  label: 'Kidney Transplant (Adult) — >6 mo', low: 100, high: 150, max: 250 },
-          { id: 'liver_0_1',  label: 'Liver Transplant (Adult) — Immediate post-op', low: 200, high: 250, max: 350 },
-          { id: 'liver_1_3',  label: 'Liver Transplant (Adult) — Discharge to 3 mo', low: 150, high: 200, max: 300 },
-          { id: 'liver_3_12', label: 'Liver Transplant (Adult) — 3–12 mo', low: 100, high: 150, max: 250 },
-          { id: 'lung',       label: 'Lung Transplant (Adult)', low: 200, high: 350, max: 450 },
-        ],
-        tacro: [
-          { id: 'kidney_0_1', label: 'Kidney Transplant — Early (0–1 mo)', low: 8, high: 12, max: 20 },
-          { id: 'kidney_1_6', label: 'Kidney Transplant — 1–6 mo', low: 6, high: 10, max: 18 },
-          { id: 'kidney_6p',  label: 'Kidney Transplant — Maintenance (>6 mo)', low: 5, high: 8, max: 15 },
-          { id: 'liver',      label: 'Liver Transplant — General', low: 5, high: 10, max: 18 },
-          { id: 'heart',      label: 'Heart Transplant — General', low: 8, high: 15, max: 22 },
-        ],
-        mpa: [
-          { id: 'kidney_csa', label: 'Kidney Transplant (+ Cyclosporine)', low: 1.3, high: 3.5, max: 6 },
-          { id: 'kidney_tac', label: 'Kidney Transplant (+ Tacrolimus)', low: 1.9, high: 4.0, max: 6 },
-          { id: 'liver_cni',  label: 'Liver Transplant (+ CNI)', low: 1.0, high: 3.5, max: 6 },
-          { id: 'nephrotic',  label: 'Nephrotic Syndrome', low: 1.5, high: 2.5, max: 5 },
-        ],
-        siro: [
-          { id: 'kidney_siro', label: 'Kidney Transplant — Maintenance', low: 5, high: 12, max: 20 },
-          { id: 'liver_siro',  label: 'Liver Transplant — Maintenance', low: 4, high: 10, max: 20 },
-        ],
-        ever: [
-          { id: 'kidney_ever', label: 'Kidney Transplant (+ Reduced CNI)', low: 3, high: 8, max: 15 },
-          { id: 'heart_ever',  label: 'Heart Transplant (+ Reduced CNI)', low: 3, high: 8, max: 15 },
-        ],
-      };
-
-      const meta = drugMeta[i.drug] || drugMeta.tacro;
-      const opts = organOptions[i.drug] || organOptions.tacro;
-      const selectedOpt = opts.find(o => o.id === i.organ) || opts[0];
-
-      return `
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm text-xs space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-sm font-bold text-slate-900">Immunosuppressants (EDTA Tube — CPPH 3rd Ed)</h2>
-            <div class="flex flex-wrap gap-1.5">
-              ${Object.entries(drugMeta).map(([k, v]) => `
-                <button onclick="state.imm.drug='${k}';state.imm.organ='${(organOptions[k]||[])[0].id}';renderMain()" class="px-2.5 py-1.5 rounded-xl font-bold ${i.drug===k?'bg-teal-700 text-white':'bg-slate-100 text-slate-700'}">${v.name.split(' ')[0]}</button>
-              `).join('')}
-            </div>
-          </div>
-          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3 text-[11px]">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-end">
-              <label class="block">Organ / Indication &amp; Post-Transplant Period
-                <select onchange="state.imm.organ=this.value;renderMain()"
-                  class="mt-1 w-full px-2.5 py-1.5 border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
-                  ${opts.map(o => `<option value="${o.id}" ${o.id === selectedOpt.id ? 'selected' : ''}>${o.label} (${o.low}–${o.high} ${meta.unit})</option>`).join('')}
-                </select>
-              </label>
-              <div class="flex flex-wrap items-end gap-2">
-                <label class="block flex-1">Measured Trough C0 (${meta.unit})
-                  <input type="number" step="0.5" value="${i.level}" oninput="state.imm.level=+this.value;renderMain()" class="mt-1 w-full px-2.5 py-1.5 border rounded-lg num bg-white"/>
-                </label>
-                <span class="px-2.5 py-1.5 rounded-lg bg-purple-100 text-purple-900 font-semibold">${meta.tube}</span>
-              </div>
-            </div>
-            ${renderRangeBarSVG(i.level, 0, selectedOpt.max, selectedOpt.low, selectedOpt.high, meta.unit, `${meta.name} — ${selectedOpt.label}`)}
-            <p class="text-slate-600">Collect trough (C0) 0–30 min pre-dose. Target depends on organ type, assay method, and local transplant protocol.</p>
-          </div>
-          ${renderSimulatedGraphSVG(`Simulated ${meta.name} Steady-State Curve`, i.level, meta.tHalf, 12, selectedOpt.low, selectedOpt.high, meta.unit, 48)}
-        </div>
-      `;
-    }
-
-    function renderAf() {
-      const f = state.af;
-      const targets = {
-        vori: { name: 'Voriconazole', min: 0, max: 10, low: 1.0, high: 5.5, unit: 'mg/L', tHalf: 7.5, note: 'Draw Day 5–7 pre-dose trough.' },
-        posa_proph: { name: 'Posaconazole (Prophylaxis)', min: 0, max: 3, low: 0.7, high: 3.0, unit: 'mg/L', tHalf: 30, note: 'Target >0.7 mg/L pre-dose trough (Day 7).' },
-        posa_tx: { name: 'Posaconazole (Treatment)', min: 0, max: 4, low: 1.0, high: 4.0, unit: 'mg/L', tHalf: 30, note: 'Target >1.0 mg/L pre-dose trough (Day 7).' },
-      };
-      const t = targets[f.drug] || targets.vori;
-      return `
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm text-xs space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-sm font-bold text-slate-900">Antifungals (Voriconazole / Posaconazole)</h2>
-            <div class="flex flex-wrap gap-1.5">
-              ${Object.entries(targets).map(([k, v]) => `
-                <button onclick="state.af.drug='${k}';renderMain()" class="px-2.5 py-1.5 rounded-xl font-bold ${f.drug===k?'bg-teal-700 text-white':'bg-slate-100 text-slate-700'}">${v.name}</button>
-              `).join('')}
-            </div>
-          </div>
-          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3 text-[11px]">
-            <label class="block max-w-xs">Measured Trough Level (${t.unit})
-              <input type="number" step="0.1" value="${f.level}" oninput="state.af.level=+this.value;renderMain()" class="mt-1 w-full px-2.5 py-1.5 border rounded-lg num bg-white"/>
-            </label>
-            ${renderRangeBarSVG(f.level, t.min, t.max, t.low, t.high, t.unit, `${t.name} Target`)}
-            <p class="text-slate-600">${t.note}</p>
-          </div>
-          ${renderSimulatedGraphSVG(`Simulated ${t.name} Curve`, f.level, t.tHalf, f.drug === 'vori' ? 12 : 24, t.low, t.high, t.unit, 72)}
-        </div>
-      `;
-    }
-
-    function renderTox() {
-      const tx = state.tox;
-      // Simplified Rumack-Matthew treatment line threshold at given hour post-ingestion
-      const nomogramLine = tx.hoursPost >= 4 ? 150 * Math.exp(-Math.log(2) / 4 * (tx.hoursPost - 4)) : 150;
-      const aboveLine = tx.paracetamol >= nomogramLine;
-      return `
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm text-xs space-y-4">
-          <h2 class="text-sm font-bold text-slate-900">Paracetamol &amp; Salicylate Toxicology</h2>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-[11px]">
-            <div class="p-4 rounded-xl ${aboveLine ? 'bg-rose-50 border-rose-200' : 'bg-teal-50 border-teal-200'} border space-y-2.5">
-              <h3 class="font-bold text-slate-900 text-xs">Paracetamol Overdose Estimator</h3>
-              <div class="grid grid-cols-2 gap-2">
-                <label>Serum Level (mg/L)<input type="number" step="5" value="${tx.paracetamol}" oninput="state.tox.paracetamol=+this.value;renderMain()" class="mt-1 w-full px-2 py-1 border rounded-lg num bg-white"/></label>
-                <label>Hours Post-Ingestion<input type="number" step="1" min="4" max="24" value="${tx.hoursPost}" oninput="state.tox.hoursPost=+this.value;renderMain()" class="mt-1 w-full px-2 py-1 border rounded-lg num bg-white"/></label>
-              </div>
-              <div class="p-2.5 rounded-lg bg-white border border-slate-200">
-                Nomogram Treatment Line at ${tx.hoursPost}h: <strong class="num">${fmt(nomogramLine, 0)} mg/L</strong> &bull;
-                <strong class="${aboveLine ? 'text-rose-700' : 'text-teal-700'}">${aboveLine ? 'START NAC (Above Line)' : 'Below Treatment Line'}</strong>
-              </div>
-            </div>
-            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
-              <h3 class="font-bold text-slate-900 text-xs">Salicylate Level (Plain 2.5 mL)</h3>
-              <label class="block max-w-xs">Serum Salicylate (mg/dL)<input type="number" step="1" value="${tx.salicylate}" oninput="state.tox.salicylate=+this.value;renderMain()" class="mt-1 w-full px-2 py-1 border rounded-lg num bg-white"/></label>
-              ${renderRangeBarSVG(tx.salicylate, 0, 100, 10, 30, 'mg/dL', 'Therapeutic / Non-toxic (<30 mg/dL)')}
-            </div>
-          </div>
-          ${renderSimulatedGraphSVG('Simulated Paracetamol Post-Ingestion Decay', tx.paracetamol, 4, 24, 10, Math.round(nomogramLine), 'mg/L', 24)}
-        </div>
-      `;
-    }
-
-    function renderAntidotes() {
-      const wt = state.patient.abw;
-      const ad = state.antidote;
-      const nacWt = Math.min(110, wt); // Cap at 110 kg per standard protocol
-      const nac1 = Math.round(150 * nacWt);
-      const nac2 = Math.round(50 * nacWt);
-      const nac3 = Math.round(100 * nacWt);
-      const nac2Bag1 = Math.round(200 * nacWt);
-      const nac2Bag2 = Math.round(100 * nacWt);
-      const bicarbLow = Math.round(1 * wt);
-      const bicarbHigh = Math.round(2 * wt);
-      const lcLoad = Math.min(6000, Math.round(100 * wt));
-      const lcMaint = Math.round(15 * wt);
-      const digVials = Math.max(1, Math.ceil((ad.digoxinLevel * wt) / 100));
-
-      return `
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm text-[11px] space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-sm font-bold text-slate-900">Antidote Dose Calculators (Live ABW: ${fmt(wt,1)} kg)</h2>
-            <div class="flex flex-wrap gap-1.5">
-              <button onclick="state.antidote.drug='nac';renderMain()" class="px-2.5 py-1.5 rounded-xl font-bold ${ad.drug==='nac'?'bg-teal-700 text-white':'bg-slate-100 text-slate-700'}">NAC (Paracetamol)</button>
-              <button onclick="state.antidote.drug='bicarb';renderMain()" class="px-2.5 py-1.5 rounded-xl font-bold ${ad.drug==='bicarb'?'bg-teal-700 text-white':'bg-slate-100 text-slate-700'}">NaHCO₃ (Salicylate)</button>
-              <button onclick="state.antidote.drug='lcarnitine';renderMain()" class="px-2.5 py-1.5 rounded-xl font-bold ${ad.drug==='lcarnitine'?'bg-teal-700 text-white':'bg-slate-100 text-slate-700'}">L-Carnitine (Valproate)</button>
-              <button onclick="state.antidote.drug='digfab';renderMain()" class="px-2.5 py-1.5 rounded-xl font-bold ${ad.drug==='digfab'?'bg-teal-700 text-white':'bg-slate-100 text-slate-700'}">Digoxin Immune Fab</button>
+              <button onclick="state.asm.drug='phenytoin';renderMain()" class="px-2.5 py-1.5 rounded-xl font-bold ${a.drug==='phenytoin'?'bg-teal-700 text-white':'bg-slate-100 text-slate-700'}">Phenytoin</button>
+              <button onclick="state.asm.drug='carbamazepine';renderMain()" class="px-2.5 py-1.5 rounded-xl font-bold ${a.drug==='carbamazepine'?'bg-teal-700 text-white':'bg-slate-100 text-slate-700'}">Carbamazepine</button>
+              <button onclick="state.asm.drug='valproate';renderMain()" class="px-2.5 py-1.5 rounded-xl font-bold ${a.drug==='valproate'?'bg-teal-700 text-white':'bg-slate-100 text-slate-700'}">Valproic Acid</button>
+              <button onclick="state.asm.drug='phenobarbital';renderMain()" class="px-2.5 py-1.5 rounded-xl font-bold ${a.drug==='phenobarbital'?'bg-teal-700 text-white':'bg-slate-100 text-slate-700'}">Phenobarbitone</button>
             </div>
           </div>
 
-          ${ad.drug === 'nac' ? `
+          ${a.drug === 'phenytoin' ? `
             <div class="space-y-3">
-              <div class="p-4 rounded-xl bg-teal-50 border border-teal-200 space-y-2">
-                <h3 class="font-bold text-teal-900 text-xs">N-Acetylcysteine (NAC) — 3-Bag IV Regimen (Capped at 110 kg: ${fmt(nacWt,1)} kg)</h3>
+              <div class="grid grid-cols-2 gap-3 max-w-md">
+                <label>Measured Total PHT (mg/L)<input type="number" step="0.5" value="${a.measuredPht}" oninput="state.asm.measuredPht=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/></label>
+                <label>Current Daily Dose (mg)<input type="number" step="50" value="${a.phtDose}" oninput="state.asm.phtDose=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/></label>
+              </div>
+              ${renderRangeBarSVG(phtCorr, 0, 35, 10, 20, 'mg/L', `Winter-Tozer Corrected PHT (Alb ${p.albumin} g/L)`)}
+              <div class="p-4 rounded-xl bg-teal-50 border border-teal-200 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-teal-200 pb-2">
+                  <div>
+                    <div class="text-xs font-extrabold text-teal-950">IV PHENYTOIN LOADING DOSE – STATUS EPILEPTICUS (ADULTS)</div>
+                    <div class="text-[10px] text-teal-800">20 mg/kg IV STAT &bull; Max total dose: 2,000 mg (2 g) &bull; Max rate: 50 mg/min</div>
+                  </div>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white border border-teal-300 text-teal-900 num">Live ABW: ${fmt(p.abw, 1)} kg</span>
+                </div>
+
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                  <div class="p-3 rounded-xl bg-white border border-teal-200"><div class="text-slate-500">Bag 1 (150 mg/kg over 1 hr)</div><div class="text-base font-extrabold num text-teal-800">${nac1} mg</div><div class="text-[10px] text-slate-500">in 200 mL D5W</div></div>
-                  <div class="p-3 rounded-xl bg-white border border-teal-200"><div class="text-slate-500">Bag 2 (50 mg/kg over 4 hrs)</div><div class="text-base font-extrabold num text-teal-800">${nac2} mg</div><div class="text-[10px] text-slate-500">in 500 mL D5W</div></div>
-                  <div class="p-3 rounded-xl bg-white border border-teal-200"><div class="text-slate-500">Bag 3 (100 mg/kg over 16 hrs)</div><div class="text-base font-extrabold num text-teal-800">${nac3} mg</div><div class="text-[10px] text-slate-500">in 1,000 mL D5W</div></div>
+                  <div class="p-2.5 rounded-lg bg-white border border-teal-200">
+                    <div class="text-[10px] text-slate-500">Recommended STAT Dose</div>
+                    <div class="text-base font-extrabold text-teal-950 num">${seLoadCapped} mg IV</div>
+                    <div class="text-[10px] text-slate-500 num">Raw 20×${fmt(p.abw,1)}: ${fmt(seLoadExact,0)} mg ${seLoadExact > 2000 ? '(capped at 2,000 mg)' : ''}</div>
+                  </div>
+                  <label class="p-2.5 rounded-lg bg-white border border-teal-200 block">
+                    <span class="text-[10px] text-slate-500">Infusion Rate (mg/min, max 50)</span>
+                    <input type="number" step="5" min="10" max="50" value="${seRateClamped}" oninput="state.asm.seRate=+this.value;renderMain()" class="mt-1 w-full px-2 py-1 border border-slate-300 rounded-md num font-bold text-slate-900"/>
+                  </label>
+                  <div class="p-2.5 rounded-lg bg-white border border-teal-200">
+                    <div class="text-[10px] text-slate-500">Minimum Infusion Duration</div>
+                    <div class="text-base font-extrabold text-teal-950 num">${seInfMin} min</div>
+                    <div class="text-[10px] text-slate-500 num">At ${seRateClamped} mg/min</div>
+                  </div>
+                </div>
+
+                <div class="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-950 text-[10px]">
+                  <strong>Essential Monitoring:</strong> Continuous <strong>ECG</strong>, <strong>blood pressure</strong>, and <strong>respiratory monitoring</strong> are essential during administration.
+                </div>
+
+                <div class="text-[10px] text-slate-700 space-y-0.5 pt-1">
+                  <div class="font-bold text-slate-800">References:</div>
+                  <div>1. Neurocritical Care Society. Emergency Neurological Life Support (ENLS), Version 5.0. Pharmacotherapy Protocol: Seizures and Status Epilepticus.</div>
+                  <div>2. Leeds Teaching Hospitals NHS Trust. Intravenous Phenytoin for Status Epilepticus in Adults. November 2025.</div>
+                  <div>3. <a href="https://www.rightdecisions.scot.nhs.uk/tam-treatments-and-medicines-nhs-highland/adult-therapeutic-guidelines/nervous-system/seizures-guidelines/phenytoin-dose-calculations-guidelines/" target="_blank" rel="noopener noreferrer" class="text-teal-700 underline font-semibold">NHS Highland TAM — Phenytoin Dose Calculations Guidelines (Right Decisions)</a></div>
                 </div>
               </div>
-              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-                <h3 class="font-bold text-slate-900 text-xs">N-Acetylcysteine (NAC) — 2-Bag IV Regimen (Capped at 110 kg: ${fmt(nacWt,1)} kg)</h3>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <div class="p-3 rounded-xl bg-white border border-slate-200"><div class="text-slate-500">Bag 1 (200 mg/kg over 4 hrs)</div><div class="text-base font-extrabold num text-teal-800">${nac2Bag1} mg</div><div class="text-[10px] text-slate-500">in 500 mL D5W</div></div>
-                  <div class="p-3 rounded-xl bg-white border border-slate-200"><div class="text-slate-500">Bag 2 (100 mg/kg over 16 hrs)</div><div class="text-base font-extrabold num text-teal-800">${nac2Bag2} mg</div><div class="text-[10px] text-slate-500">in 1,000 mL D5W</div></div>
-                </div>
+            </div>
+          ` : a.drug === 'carbamazepine' ? `
+            <div class="space-y-3">
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <label>Current Dose (mg/dose)<input type="number" step="50" value="${a.cbzCurrentDose}" oninput="state.asm.cbzCurrentDose=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/></label>
+                <label>Interval τ (hr)<select onchange="state.asm.cbzInterval=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg bg-white"><option value="8" ${a.cbzInterval===8?'selected':''}>q8h</option><option value="12" ${a.cbzInterval===12?'selected':''}>q12h</option><option value="24" ${a.cbzInterval===24?'selected':''}>q24h</option></select></label>
+                <label>Measured Css (mg/L)<input type="number" step="0.1" value="${a.cbzLevel}" oninput="state.asm.cbzLevel=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/></label>
+                <label>Target Css (mg/L)<input type="number" step="0.5" value="${a.cbzTargetCss}" oninput="state.asm.cbzTargetCss=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/></label>
               </div>
+              ${renderRangeBarSVG(a.cbzLevel, 0, 20, 4, 12, 'mg/L', 'Carbamazepine Css (S=1.0, F=0.8)')}
+              <div class="p-3 rounded-xl bg-teal-50 border border-teal-200">CL: <strong class="num">${fmt(cbzCl,2)} L/hr</strong> &bull; New Dose: <strong class="num">${cbzNewDose} mg q${a.cbzInterval}h</strong> &bull; TDD: <strong class="num">${cbzNewTdd} mg/day</strong></div>
             </div>
-            ${renderSimulatedGraphSVG('Simulated NAC Infusion Concentration Profile', 150, 5.6, 24, 20, 150, 'mg/L', 24)}
-          ` : ad.drug === 'bicarb' ? `
-            <div class="p-4 rounded-xl bg-teal-50 border border-teal-200 space-y-2">
-              <h3 class="font-bold text-teal-900 text-xs">Sodium Bicarbonate — Salicylate / Phenobarbitone Alkalinisation</h3>
-              <p><strong>IV Bolus (1–2 mEq/kg):</strong> <strong class="text-base num text-teal-800">${bicarbLow}–${bicarbHigh} mEq</strong> IV</p>
-              <p><strong>Infusion:</strong> 2–3 ampoules Sodium Bicarbonate in 1 L D5W at 1.5–2× maintenance rate. Target urine pH <strong>7.5–8.0</strong>.</p>
+          ` : a.drug === 'valproate' ? `
+            <div class="space-y-3">
+              <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                <label>Indication<select onchange="state.asm.vpaIndication=this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg bg-white"><option value="seizure" ${a.vpaIndication==='seizure'?'selected':''}>Seizure (50–100)</option><option value="psych" ${a.vpaIndication==='psych'?'selected':''}>Psychiatry (50–125)</option></select></label>
+                <label>Formulation<select onchange="state.asm.vpaFormulation=this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg bg-white"><option value="ec" ${a.vpaFormulation==='ec'?'selected':''}>IV/EC/Sol (F=1.0)</option><option value="er" ${a.vpaFormulation==='er'?'selected':''}>ER/Chrono (F=0.85)</option></select></label>
+                <label>Current Dose (mg/dose)<input type="number" step="50" value="${a.vpaCurrentDose}" oninput="state.asm.vpaCurrentDose=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/></label>
+                <label>Measured Css<input type="number" step="1" value="${a.vpaLevel}" oninput="state.asm.vpaLevel=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/></label>
+                <label>Target Css<input type="number" step="5" value="${a.vpaTargetCss}" oninput="state.asm.vpaTargetCss=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/></label>
+              </div>
+              ${renderRangeBarSVG(a.vpaLevel, 0, 160, 50, vpaHigh, 'mg/L', 'Valproic Acid Css (S=1.0)')}
+              <div class="p-3 rounded-xl bg-teal-50 border border-teal-200">CL: <strong class="num">${fmt(vpaCl,2)} L/hr</strong> &bull; New Dose: <strong class="num">${vpaNewDose} mg q${a.vpaInterval}h</strong> &bull; TDD: <strong class="num">${vpaNewTdd} mg/day</strong></div>
             </div>
-            ${renderSimulatedGraphSVG('Simulated Salicylate Elimination (Alkalinised)', state.tox.salicylate, 6, 24, 10, 30, 'mg/dL', 24)}
-          ` : ad.drug === 'lcarnitine' ? `
-            <div class="p-4 rounded-xl bg-teal-50 border border-teal-200 space-y-2">
-              <h3 class="font-bold text-teal-900 text-xs">IV L-Carnitine — Severe Valproic Acid Toxicity (CPPH 3rd Ed p.192)</h3>
-              <label class="block max-w-xs">Measured VPA Level (mg/L)
-                <input type="number" step="10" value="${ad.vpaLevel}" oninput="state.antidote.vpaLevel=+this.value;renderMain()" class="mt-1 w-full px-2 py-1 border rounded-lg num bg-white"/>
-              </label>
-              <p><strong>Indication:</strong> VPA-induced coma, hyperammonaemia, hepatotoxicity, or level &gt;450 mg/L.</p>
-              <p><strong>Loading Dose (100 mg/kg, max 6 g):</strong> <strong class="text-base num text-teal-800">${lcLoad} mg IV over 30 min</strong></p>
-              <p><strong>Maintenance (15 mg/kg q4h):</strong> <strong class="num text-teal-800">${lcMaint} mg IV q4h</strong> until clinical improvement.</p>
-            </div>
-            ${renderSimulatedGraphSVG('Simulated VPA Overdose Decay', ad.vpaLevel, 16, 48, 50, 100, 'mg/L', 48)}
           ` : `
-            <div class="p-4 rounded-xl bg-teal-50 border border-teal-200 space-y-2">
-              <h3 class="font-bold text-teal-900 text-xs">Digoxin Immune Fab — Vial Estimator</h3>
-              <label class="block max-w-xs">Steady-State Digoxin Level (µg/L or ng/mL)
-                <input type="number" step="0.5" value="${ad.digoxinLevel}" oninput="state.antidote.digoxinLevel=+this.value;renderMain()" class="mt-1 w-full px-2 py-1 border rounded-lg num bg-white"/>
-              </label>
-              <p><strong>Estimated Vials ((Level × Weight kg) / 100):</strong> <strong class="text-base num text-teal-800">${digVials} vial${digVials>1?'s':''}</strong> (rounded up).</p>
+            <div class="space-y-3">
+              <div class="grid grid-cols-3 gap-2.5 max-w-lg">
+                <label>Current TDD (mg/day)<input type="number" step="15" value="${a.pbCurrentDose}" oninput="state.asm.pbCurrentDose=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/></label>
+                <label>Measured Css (mg/L)<input type="number" step="1" value="${a.pbLevel}" oninput="state.asm.pbLevel=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/></label>
+                <label>Target Css (mg/L)<input type="number" step="1" value="${a.pbTargetCss}" oninput="state.asm.pbTargetCss=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/></label>
+              </div>
+              ${renderRangeBarSVG(a.pbLevel, 0, 60, 15, 40, 'mg/L', 'Phenobarbitone (CPPH p. 156: S=0.91, F=1.0)')}
+              <div class="p-3 rounded-xl bg-teal-50 border border-teal-200 space-y-0.5">
+                <div>CL: <strong class="num">${fmt(pbClDay, 2)} L/day (${fmt(pbClHr, 3)} L/hr)</strong></div>
+                <div>Adjusted TDD: <strong class="num">${pbNewTddRound} mg/day</strong> (or <strong class="num">${pbNewBd} mg BD</strong>) &bull; <span class="text-[10px]">Exact: ${fmt(pbNewTddExact, 0)} mg/day</span></div>
+              </div>
             </div>
-            ${renderSimulatedGraphSVG('Simulated Digoxin Toxicity Profile', ad.digoxinLevel, 36, 48, 0.5, 0.9, 'µg/L', 48)}
           `}
         </div>
       `;
     }
 
     // =========================================================================
-    // MAIN ROUTER
+    // TAB 6: CARDIO (DIGOXIN)
+    // =========================================================================
+    function renderCardio() {
+      const c = state.cv;
+      const high = c.digIndication === 'af' ? 1.2 : 0.9;
+      const low = c.digIndication === 'af' ? 0.8 : 0.5;
+      const newDose = c.digoxinLevel > 0 ? c.digCurrentDose * (c.digTargetCss / c.digoxinLevel) : 0;
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3 text-[11px]">
+          <h2 class="text-sm font-bold text-slate-900">Digoxin TDM</h2>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <label>Indication<select onchange="state.cv.digIndication=this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg bg-white"><option value="hf" ${c.digIndication==='hf'?'selected':''}>HF (0.5–0.9 µg/L)</option><option value="af" ${c.digIndication==='af'?'selected':''}>AF (0.8–1.2 µg/L)</option></select></label>
+            <label>Current Dose (mg/d)<input type="number" step="0.0625" value="${c.digCurrentDose}" oninput="state.cv.digCurrentDose=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/></label>
+            <label>Level (µg/L)<input type="number" step="0.1" value="${c.digoxinLevel}" oninput="state.cv.digoxinLevel=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/></label>
+            <label>Target (µg/L)<input type="number" step="0.1" value="${c.digTargetCss}" oninput="state.cv.digTargetCss=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/></label>
+          </div>
+          ${renderRangeBarSVG(c.digoxinLevel, 0, 3.0, low, high, 'µg/L', 'Digoxin (≥6–8h post-dose)')}
+          <div class="p-3 rounded-xl bg-teal-50 border border-teal-200">Proportional Daily Dose: <strong class="num">${fmt(newDose, 3)} mg/day</strong></div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // TAB 7: ASTHMA & PSYCHIATRY (THEOPHYLLINE & LITHIUM)
+    // =========================================================================
+    function renderAsthma() {
+      const c = state.cv;
+      const s = c.theoFormulation === 'amino' ? 0.8 : 1.0;
+      const theoCl = (c.theophyllineLevel > 0 && c.theoInterval > 0) ? (s * c.theoCurrentDose) / (c.theophyllineLevel * c.theoInterval) : 0;
+      const theoNew = Math.round(((theoCl * c.theoTargetCss * c.theoInterval) / s) / 50) * 50;
+      const liLow = c.liIndication === 'acute' ? 0.8 : 0.6;
+      const liHigh = c.liIndication === 'acute' ? 1.2 : 1.0;
+      const liNew = c.lithiumLevel > 0 ? Math.round((c.liCurrentDose * (c.liTargetCss / c.lithiumLevel)) / 150) * 150 : 0;
+      return `
+        <div class="space-y-4 text-[11px]">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <h2 class="text-sm font-bold text-slate-900">Theophylline (10–20 mg/L)</h2>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <label>Salt<select onchange="state.cv.theoFormulation=this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg bg-white"><option value="theo" ${c.theoFormulation==='theo'?'selected':''}>Theophylline (S=1.0)</option><option value="amino" ${c.theoFormulation==='amino'?'selected':''}>Aminophylline (S=0.8)</option></select></label>
+              <label>Current Dose (mg)<input type="number" step="50" value="${c.theoCurrentDose}" oninput="state.cv.theoCurrentDose=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/></label>
+              <label>Measured (mg/L)<input type="number" step="0.5" value="${c.theophyllineLevel}" oninput="state.cv.theophyllineLevel=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/></label>
+              <label>Target (mg/L)<input type="number" step="0.5" value="${c.theoTargetCss}" oninput="state.cv.theoTargetCss=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/></label>
+            </div>
+            ${renderRangeBarSVG(c.theophyllineLevel, 0, 35, 10, 20, 'mg/L', 'Theophylline')}
+            <div class="p-3 rounded-xl bg-teal-50 border border-teal-200">CL: <strong class="num">${fmt(theoCl,2)} L/hr</strong> &bull; New Dose: <strong class="num">${theoNew} mg q${c.theoInterval}h</strong></div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <h2 class="text-sm font-bold text-slate-900">Lithium (12h Post-Dose Trough)</h2>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <label>Phase<select onchange="state.cv.liIndication=this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg bg-white"><option value="maint" ${c.liIndication==='maint'?'selected':''}>Maintenance (0.6–1.0)</option><option value="acute" ${c.liIndication==='acute'?'selected':''}>Acute Mania (0.8–1.2)</option></select></label>
+              <label>Current TDD (mg/d)<input type="number" step="150" value="${c.liCurrentDose}" oninput="state.cv.liCurrentDose=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/></label>
+              <label>Measured (mmol/L)<input type="number" step="0.05" value="${c.lithiumLevel}" oninput="state.cv.lithiumLevel=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/></label>
+              <label>Target (mmol/L)<input type="number" step="0.05" value="${c.liTargetCss}" oninput="state.cv.liTargetCss=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/></label>
+            </div>
+            ${renderRangeBarSVG(c.lithiumLevel, 0, 2.5, liLow, liHigh, 'mmol/L', 'Lithium')}
+            <div class="p-3 rounded-xl bg-teal-50 border border-teal-200">New TDD (nearest 150 mg): <strong class="num">${liNew} mg/day</strong></div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // TAB 8: IMMUNOSUPPRESSANTS
+    // =========================================================================
+    function renderImm() {
+      const i = state.imm;
+      const presets = IMM_PRESETS[i.drug] || IMM_PRESETS.csa;
+      const p = presets.find(x => x.id === i.indication) || presets[0];
+      const newDose = i.level > 0 ? i.currentDose * (i.targetLevel / i.level) : 0;
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3 text-[11px]">
+          <h2 class="text-sm font-bold text-slate-900">Immunosuppressants (EDTA Whole Blood)</h2>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+            <label>Drug<select onchange="state.imm.drug=this.value;state.imm.indication=IMM_PRESETS[this.value][0].id;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg bg-white">
+              <option value="csa" ${i.drug==='csa'?'selected':''}>Cyclosporine</option>
+              <option value="tacro" ${i.drug==='tacro'?'selected':''}>Tacrolimus</option>
+              <option value="siro" ${i.drug==='siro'?'selected':''}>Sirolimus</option>
+              <option value="ever" ${i.drug==='ever'?'selected':''}>Everolimus</option>
+              <option value="mpa" ${i.drug==='mpa'?'selected':''}>MPA</option>
+            </select></label>
+            <label>Organ / Phase<select onchange="state.imm.indication=this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg bg-white">
+              ${presets.map(x => `<option value="${x.id}" ${x.id===p.id?'selected':''}>${x.label}</option>`).join('')}
+            </select></label>
+            <label>Current Dose (mg)<input type="number" step="1" value="${i.currentDose}" oninput="state.imm.currentDose=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/></label>
+            <label>Measured (${p.unit})<input type="number" step="0.5" value="${i.level}" oninput="state.imm.level=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/></label>
+            <label>Target (${p.unit})<input type="number" step="0.5" value="${i.targetLevel}" oninput="state.imm.targetLevel=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/></label>
+          </div>
+          ${renderRangeBarSVG(i.level, 0, p.high * 1.5, p.low, p.high, p.unit, `${i.drug.toUpperCase()} — ${p.label}`)}
+          <div class="p-3 rounded-xl bg-teal-50 border border-teal-200">Proportional New Dose: <strong class="num">${fmt(newDose, 1)} mg</strong></div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // TAB 9: ANTIFUNGALS
+    // =========================================================================
+    function renderAF() {
+      const a = state.af;
+      const meta = {
+        vori: { label: 'Voriconazole', low: 1.0, high: 5.5, linear: false, note: 'Nonlinear PK (Michaelis-Menten): DO NOT use proportional calc. Adjust by ±50–100 mg/day (CPPH p. 123).' },
+        posa: { label: 'Posaconazole (DR Tab)', low: 0.7, high: 3.75, linear: true, round: 100, note: 'Linear PK (200–400 mg/day): proportional calc rounded to nearest 100 mg (CPPH p. 112).' },
+        fluco: { label: 'Fluconazole', low: 10, high: 15, linear: true, round: 50, note: 'Linear PK: proportional calc rounded to nearest 50–100 mg (CPPH p. 84).' },
+        isavu: { label: 'Isavuconazole', low: 1.0, high: 5.0, linear: true, round: 100, note: 'Linear PK (up to 600 mg/day): proportional calc rounded to nearest 100 mg (CPPH p. 93).' },
+        itra: { label: 'Itraconazole', low: 1.0, high: 4.0, linear: false, note: 'Nonlinear PK: DO NOT use proportional calc. Adjust by ±100–200 mg/day; check food/PPI (CPPH p. 100).' },
+        '5fc': { label: 'Flucytosine (5-FC)', low: 25, high: 50, linear: true, round: 250, note: 'Linear PK: proportional calc rounded to nearest 250 mg. Avoid peak >100 mg/L (CPPH p. 70).' },
+      };
+      const m = meta[a.drug] || meta.vori;
+      const propExact = a.level > 0 ? a.currentDose * (a.targetLevel / a.level) : 0;
+      const propRound = m.linear ? Math.round(propExact / m.round) * m.round : 0;
+
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3 text-[11px]">
+          <h2 class="text-sm font-bold text-slate-900">Antifungals TDM (CPPH 3rd Ed 2026)</h2>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <label>Drug<select onchange="state.af.drug=this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg bg-white">
+              <option value="vori" ${a.drug==='vori'?'selected':''}>Voriconazole (1–5.5 mg/L)</option>
+              <option value="posa" ${a.drug==='posa'?'selected':''}>Posaconazole (≥0.7–3.75)</option>
+              <option value="fluco" ${a.drug==='fluco'?'selected':''}>Fluconazole (10–15 mg/L)</option>
+              <option value="isavu" ${a.drug==='isavu'?'selected':''}>Isavuconazole (1–5 mg/L)</option>
+              <option value="itra" ${a.drug==='itra'?'selected':''}>Itraconazole (1–4 mg/L)</option>
+              <option value="5fc" ${a.drug==='5fc'?'selected':''}>Flucytosine (25–50 mg/L)</option>
+            </select></label>
+            <label>Current Dose (mg)<input type="number" step="50" value="${a.currentDose}" oninput="state.af.currentDose=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/></label>
+            <label>Measured Trough (mg/L)<input type="number" step="0.1" value="${a.level}" oninput="state.af.level=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/></label>
+            <label>Target Trough (mg/L)<input type="number" step="0.1" value="${a.targetLevel}" oninput="state.af.targetLevel=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/></label>
+          </div>
+          ${renderRangeBarSVG(a.level, 0, Math.max(8, m.high * 1.6), m.low, m.high, 'mg/L', m.label)}
+          ${m.linear ? `
+            <div class="p-3 rounded-xl bg-teal-50 border border-teal-200">
+              Proportional New Dose: <strong class="num">${propRound} mg</strong> <span class="text-[10px]">(Exact: ${fmt(propExact, 0)} mg)</span>
+              <div class="text-[10px] text-teal-800 mt-0.5">${m.note}</div>
+            </div>
+          ` : `
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-950">
+              <strong>Stepwise Adjustment Required:</strong> ${m.note}
+            </div>
+          `}
+        </div>
+      `;
+    }
+    // =========================================================================
+    // TAB 11: ANTIDOTE QUICK-REF (IV NAC, L-CARNITINE, DIGOXIN FAB, NaHCO3)
+    // =========================================================================
+    function renderAntidotes() {
+      const a = state.antidote;
+      const abw = state.patient.abw;
+      const wtNac = Math.min(110, abw);
+      const lcLoad = Math.min(6000, Math.round(100 * abw));
+      const lcMaint = Math.round(15 * abw);
+      const fabVials = Math.ceil((a.digoxinLevel * abw) / 100);
+      const bicarbLow = Math.round(1 * abw);
+      const bicarbHigh = Math.round(2 * abw);
+
+      return `
+        <div class="space-y-4 text-[11px]">
+          <!-- IV NAC -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-sm font-bold text-slate-900">1. IV N-Acetylcysteine (NAC) — Paracetamol Toxicity (ABW cap 110 kg: ${fmt(wtNac,1)} kg)</h2>
+              <div class="flex gap-1">
+                <button onclick="state.antidote.nacRegimen='2bag';renderMain()" class="px-2.5 py-1 rounded-lg font-bold ${a.nacRegimen==='2bag'?'bg-teal-700 text-white':'bg-slate-100'}">2-Bag (20 hr)</button>
+                <button onclick="state.antidote.nacRegimen='3bag';renderMain()" class="px-2.5 py-1 rounded-lg font-bold ${a.nacRegimen==='3bag'?'bg-teal-700 text-white':'bg-slate-100'}">3-Bag (21 hr)</button>
+              </div>
+            </div>
+            ${a.nacRegimen === '2bag' ? `
+              <div class="p-3 rounded-xl bg-teal-50 border border-teal-200 space-y-1">
+                <div><strong>Bag 1 (200 mg/kg over 4 hr):</strong> <span class="num">${fmt(200 * wtNac, 0)} mg</span> in 500 mL D5% (125 mL/hr)</div>
+                <div><strong>Bag 2 (100 mg/kg over 16 hr):</strong> <span class="num">${fmt(100 * wtNac, 0)} mg</span> in 1000 mL D5% (62.5 mL/hr)</div>
+              </div>
+            ` : `
+              <div class="p-3 rounded-xl bg-teal-50 border border-teal-200 space-y-1">
+                <div><strong>Bag 1 (150 mg/kg over 1 hr):</strong> <span class="num">${fmt(150 * wtNac, 0)} mg</span> in 200 mL D5%</div>
+                <div><strong>Bag 2 (50 mg/kg over 4 hr):</strong> <span class="num">${fmt(50 * wtNac, 0)} mg</span> in 500 mL D5%</div>
+                <div><strong>Bag 3 (100 mg/kg over 16 hr):</strong> <span class="num">${fmt(100 * wtNac, 0)} mg</span> in 1000 mL D5%</div>
+              </div>
+            `}
+          </div>
+
+          <!-- L-Carnitine (Valproic Acid Toxicity) -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-2">
+            <h2 class="text-sm font-bold text-slate-900">2. IV L-Carnitine — Severe Valproic Acid Toxicity (CPPH p. 192)</h2>
+            <p class="text-slate-600 text-[10px]">Indication: VPA-induced coma, hyperammonaemia, hepatotoxicity, or serum VPA &gt;450 mg/L.</p>
+            <div class="p-3 rounded-xl bg-teal-50 border border-teal-200 space-y-1">
+              <div><strong>Loading (100 mg/kg IV over 30 min, max 6 g):</strong> <span class="num font-bold">${lcLoad} mg IV</span></div>
+              <div><strong>Maintenance (15 mg/kg IV q4h):</strong> <span class="num font-bold">${lcMaint} mg IV q4h</span> until clinical improvement</div>
+            </div>
+          </div>
+
+          <!-- Digoxin Immune Fab & Urinary Alkalinisation -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-2">
+              <h2 class="text-sm font-bold text-slate-900">3. Digoxin Immune Fab Calculator</h2>
+              <label class="block">Serum Digoxin (µg/L or ng/mL)
+                <input type="number" step="0.5" value="${a.digoxinLevel}" oninput="state.antidote.digoxinLevel=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/>
+              </label>
+              <div class="p-3 rounded-xl bg-teal-50 border border-teal-200">
+                Estimated Dose: <strong class="num text-sm">${fabVials} vial(s)</strong>
+                <div class="text-[10px] text-teal-800 mt-0.5">Formula: (Level × ${fmt(abw,1)} kg) ÷ 100, rounded up.</div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-2">
+              <h2 class="text-sm font-bold text-slate-900">4. Urinary Alkalinisation (NaHCO₃)</h2>
+              <p class="text-slate-600 text-[10px]">For Salicylate or Phenobarbitone toxicity (CPPH p. 154). Target urine pH 7.5–8.0.</p>
+              <div class="p-3 rounded-xl bg-teal-50 border border-teal-200 space-y-1">
+                <div><strong>Bolus (1–2 mEq/kg IV):</strong> <span class="num font-bold">${bicarbLow}–${bicarbHigh} mEq IV</span></div>
+                <div class="text-[10px] text-slate-700">Maintenance: 2–3 ampules NaHCO₃ in 1 L D5W at 1.5–2× maintenance rate. Monitor K⁺ closely.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // TAB 10: PARACETAMOL & SALICYLATE TOXICOLOGY
+    // =========================================================================
+    function renderTox() {
+      const t = state.tox;
+      const hrs = Math.max(4, Math.min(24, t.hoursPost || 4));
+      const nomoThreshold = 150 * Math.pow(0.5, (hrs - 4) / 4);
+      const needsNac = t.hoursPost >= 4 && t.paracetamol >= nomoThreshold;
+
+      return `
+        <div class="space-y-4 text-[11px]">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <h2 class="text-sm font-bold text-slate-900">Paracetamol — Rumack-Matthew Nomogram (150 mg/L @ 4h line)</h2>
+            <div class="grid grid-cols-2 gap-3 max-w-md">
+              <label>Paracetamol Level (mg/L)
+                <input type="number" step="5" value="${t.paracetamol}" oninput="state.tox.paracetamol=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/>
+              </label>
+              <label>Hours Post-Ingestion (4–24 hr)
+                <input type="number" step="0.5" min="4" max="24" value="${t.hoursPost}" oninput="state.tox.hoursPost=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/>
+              </label>
+            </div>
+            <div class="p-3 rounded-xl border ${needsNac ? 'bg-rose-50 border-rose-200 text-rose-950' : 'bg-teal-50 border-teal-200 text-teal-950'}">
+              <div class="font-bold">Treatment Line at ${fmt(hrs,1)} hr: <span class="num">${fmt(nomoThreshold, 1)} mg/L</span></div>
+              <div class="mt-0.5">${needsNac ? '<strong>ABOVE TREATMENT LINE:</strong> Start IV NAC immediately (see Antidote Quick-Ref tab).' : 'Below treatment line (confirm accurate time of ingestion & acute single overdose).'}</div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <h2 class="text-sm font-bold text-slate-900">Salicylate Toxicity</h2>
+            <label class="block max-w-xs">Serum Salicylate (mg/dL)
+              <input type="number" step="1" value="${t.salicylate}" oninput="state.tox.salicylate=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/>
+            </label>
+            ${renderRangeBarSVG(t.salicylate, 0, 120, 15, 30, 'mg/dL', 'Salicylate Concentration')}
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-950">
+              Therapeutic: <strong>15–30 mg/dL</strong> &bull; Moderate toxicity: <strong>&gt;40 mg/dL</strong> (consider urinary alkalinisation) &bull; Severe / HD indication: <strong>&gt;100 mg/dL</strong> acute or symptomatic.
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // MAIN TAB ROUTER
     // =========================================================================
     function renderMain() {
+      const views = {
+        overview: renderOverview,
+        vanco: renderVanco,
+        ip: renderIP,
+        ag: renderAG,
+        asm: renderASM,
+        cardio: renderCardio,
+        asthma: renderAsthma,
+        imm: renderImm,
+        af: renderAF,
+        tox: renderTox,
+        antidotes: renderAntidotes,
+      };
       const container = document.getElementById('tab-content');
-      switch (state.activeTab) {
-        case 'overview':  container.innerHTML = renderOverview(); break;
-        case 'vanco':     container.innerHTML = renderVanco(); break;
-        case 'ip':        container.innerHTML = renderIp(); break;
-        case 'ag':        container.innerHTML = renderAg(); break;
-        case 'asm':       container.innerHTML = renderAsm(); break;
-        case 'cardio':    container.innerHTML = renderCardio(); break;
-        case 'asthma':    container.innerHTML = renderAsthma(); break;
-        case 'imm':       container.innerHTML = renderImm(); break;
-        case 'af':        container.innerHTML = renderAf(); break;
-        case 'tox':       container.innerHTML = renderTox(); break;
-        case 'antidotes': container.innerHTML = renderAntidotes(); break;
-        default:          container.innerHTML = renderOverview();
+      if (container) {
+        container.innerHTML = (views[state.activeTab] || renderOverview)();
       }
     }
 
-    window.onload = function () {
-      initPatientCard();
-      renderSidebar();
-      renderMain();
-    };
+    initPatientCard();
+    renderSidebar();
+    renderMain();
   </script>
 </body>
 </html>
