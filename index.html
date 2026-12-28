@@ -1073,6 +1073,7 @@
               </div>
               ${renderRangeBarSVG(a.cbzLevel, 0, 20, 4, 12, 'mg/L', 'Carbamazepine Css (S=1.0, F=0.8)')}
               <div class="p-3 rounded-xl bg-teal-50 border border-teal-200">CL: <strong class="num">${fmt(cbzCl,2)} L/hr</strong> &bull; New Dose: <strong class="num">${cbzNewDose} mg q${a.cbzInterval}h</strong> &bull; TDD: <strong class="num">${cbzNewTdd} mg/day</strong></div>
+              ${renderInteractionsBox('cbz')}
             </div>
           ` : a.drug === 'valproate' ? `
             <div class="space-y-3">
@@ -1085,6 +1086,7 @@
               </div>
               ${renderRangeBarSVG(a.vpaLevel, 0, 160, 50, vpaHigh, 'mg/L', 'Valproic Acid Css (S=1.0)')}
               <div class="p-3 rounded-xl bg-teal-50 border border-teal-200">CL: <strong class="num">${fmt(vpaCl,2)} L/hr</strong> &bull; New Dose: <strong class="num">${vpaNewDose} mg q${a.vpaInterval}h</strong> &bull; TDD: <strong class="num">${vpaNewTdd} mg/day</strong></div>
+              ${renderInteractionsBox('vpa')}
             </div>
           ` : `
             <div class="space-y-3">
@@ -1150,6 +1152,7 @@
             </div>
             ${renderRangeBarSVG(c.theophyllineLevel, 0, 35, 10, 20, 'mg/L', 'Theophylline')}
             <div class="p-3 rounded-xl bg-teal-50 border border-teal-200">CL: <strong class="num">${fmt(theoCl,2)} L/hr</strong> &bull; New Dose: <strong class="num">${theoNew} mg q${c.theoInterval}h</strong></div>
+            ${renderInteractionsBox('theo')}
           </div>
 
           <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
@@ -1162,6 +1165,164 @@
             </div>
             ${renderRangeBarSVG(c.lithiumLevel, 0, 2.5, liLow, liHigh, 'mmol/L', 'Lithium')}
             <div class="p-3 rounded-xl bg-teal-50 border border-teal-200">New TDD (nearest 150 mg): <strong class="num">${liNew} mg/day</strong></div>
+            ${renderInteractionsBox('li')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // INTERACTIONS & PRECAUTIONS (CPPH 3RD ED 2026)
+    // =========================================================================
+    const INTERACTIONS = {
+      cbz: {
+        title: 'Carbamazepine — Interactions & Precautions (CPPH 3rd Ed, p. 128–139)',
+        increase: [
+          'Clarithromycin, Erythromycin',
+          'Azole antifungals (Fluconazole, Itraconazole, Ketoconazole)',
+          'Diltiazem, Verapamil',
+          'Fluoxetine, Isoniazid, Loratadine, Valproate',
+          'Protease inhibitors (Indinavir, Nelfinavir, Ritonavir)',
+          'Grapefruit juice (CYP3A4 inhibitor)'
+        ],
+        decrease: [
+          'Phenytoin, Phenobarbital, Primidone',
+          'Rifampicin',
+          'Cisplatin, Doxorubicin',
+          'Theophylline',
+          'Carbamazepine auto-induction (CYP3A4)'
+        ],
+        disease: [
+          'Liver cirrhosis / acute hepatitis: reduced CYP3A4 clearance — monitor levels & ADRs closely.',
+          'Renal impairment: GFR <10 mL/min, HD, or PD → administer 75% of normal dose (after HD on dialysis days).',
+          'Pregnancy (Category D): crosses placenta & enters breast milk (25–60% of maternal plasma).',
+          'Ineffective in absence or myoclonic seizures (may worsen absence seizures).'
+        ],
+        foodAdmin: [
+          'Take with food to reduce GI upset and maintain consistent absorption.',
+          'Avoid grapefruit juice (increases plasma carbamazepine via CYP3A4 inhibition).',
+          'Controlled-release (CR) tablets: swallow whole — do NOT chew or crush.'
+        ],
+        precautions: [
+          'BLACK-BOX WARNING: Screen for HLA-B*1502 allele in Asian patients prior to initiation (risk of SJS/TEN).',
+          'Monitor CBC/platelets, LFTs, urinalysis/BUN, and sodium (risk of agranulocytosis, aplastic anaemia, hyponatremia/SIADH).',
+          'Auto-induction takes 1–5 weeks (steady state ~2–3 weeks on initiation); avoid premature dose escalation.'
+        ]
+      },
+      vpa: {
+        title: 'Valproic Acid — Interactions & Precautions (CPPH 3rd Ed, p. 181–192)',
+        increase: [
+          'Cimetidine, Chlorpromazine',
+          'Felbamate, Topiramate',
+          'Highly protein-bound drugs (warfarin, aspirin >2 g/day, phenytoin, NSAIDs) displace VPA from albumin.'
+        ],
+        decrease: [
+          'CARBAPENEMS (avoid! Precipitous drop in VPA levels within 1–7 days; lasts up to 7–14 days after stopping).',
+          'Carbamazepine, Phenytoin, Phenobarbitone, Primidone',
+          'Lamotrigine, Rifampicin'
+        ],
+        disease: [
+          'Hypoalbuminaemia (<30 g/L): liver disease, nephrotic syndrome, pregnancy, cystic fibrosis, burns, trauma, elderly → higher unbound fraction.',
+          'Endogenous displacement: hyperbilirubinaemia (>2 mg/dL), jaundice, ESRF (CrCl <10–15 mL/min) with uraemia (BUN >80–100 mg/dL).',
+          'Liver disease: Child-Pugh >8 → reduce initial daily dose by 25–50%; severe impairment is contraindicated. Higher hepatotoxicity risk if <2 years old.',
+          'Pregnancy / Women of childbearing potential: CONTRAINDICATED in bipolar disorder & epilepsy (unless no alternative and PPP conditions are met).'
+        ],
+        foodAdmin: [
+          'Time to peak oral: 1–3 hr (before meal) vs 6–8 hr (after meal); food delays absorption without reducing total bioavailability (EC/cap/sol F=1.0).',
+          'Extended-release (ER/Chrono): F = 0.80–0.90; swallow whole.'
+        ],
+        precautions: [
+          'VPA inhibits enzymes and increases levels of: lamotrigine (risk of rash/tremor), phenobarbitone, phenytoin, carbamazepine-10,11-epoxide, amitriptyline, lorazepam, risperidone, zidovudine.',
+          'Protein binding saturates >50 mg/L (nonlinear PK). Monitor LFTs (especially first 6 months), FBC/platelets, and serum ammonia if lethargic/altered mental status.',
+          'Toxicity >450 mg/L, coma, hyperammonaemia, or hepatotoxicity: consider IV L-carnitine 100 mg/kg (max 6 g) over 30 min, then 15 mg/kg q4h.'
+        ]
+      },
+      theo: {
+        title: 'Theophylline — Interactions & Precautions (CPPH 3rd Ed Handbook)',
+        increase: [
+          'CYP1A2/CYP3A4 inhibitors (e.g. macrolides such as erythromycin/clarithromycin, fluoroquinolones such as ciprofloxacin, cimetidine, fluvoxamine).',
+          'Check CPPH 3rd Ed p. 392+ for full drug-interaction table.'
+        ],
+        decrease: [
+          'CYP1A2/enzyme inducers (e.g. rifampicin, carbamazepine, phenytoin, phenobarbital).',
+          'Tobacco/marijuana smoking increases clearance.'
+        ],
+        disease: [
+          'Reduced clearance: heart failure, liver cirrhosis, acute febrile illness, severe COPD/cor pulmonale, elderly.',
+          'Increased clearance: smoking, hyperthyroidism, cystic fibrosis, children.'
+        ],
+        foodAdmin: [
+          'Maintain consistent meal timing and caffeine intake (caffeine has additive CNS/cardiac stimulation).',
+          'High-fat meals may alter absorption of some sustained-release (SR) products.'
+        ],
+        precautions: [
+          'Narrow therapeutic index (10–20 mg/L; COPD often 8–15 mg/L). Watch for nausea, vomiting, tremor, tachycardia, arrhythmias, and seizures (>20 mg/L).',
+          'Always account for salt factor (Theophylline S = 1.0 vs Aminophylline S = 0.8) when converting doses.'
+        ]
+      },
+      li: {
+        title: 'Lithium — Interactions & Precautions (CPPH 3rd Ed Handbook)',
+        increase: [
+          'NSAIDs, COX-2 inhibitors (reduce renal lithium clearance).',
+          'ACE inhibitors / ARBs.',
+          'Thiazide diuretics (and loop diuretics with volume depletion).',
+          'Metronidazole, tetracyclines (reported cases).'
+        ],
+        decrease: [
+          'Sodium-containing preparations / high salt diet.',
+          'Carbonic anhydrase inhibitors (acetazolamide), caffeine, theophylline.'
+        ],
+        disease: [
+          'Renal impairment: excreted unchanged by kidneys — dose reduction and close monitoring required.',
+          'Dehydration, vomiting, diarrhoea, fever, or sodium depletion rapidly precipitate lithium toxicity.',
+          'Thyroid & parathyroid disease (hypothyroidism, hypercalcaemia) and pregnancy (monitor closely).'
+        ],
+        foodAdmin: [
+          'Maintain consistent daily fluid intake and salt (Na⁺) intake — sudden low-salt diets increase lithium levels.',
+          'Take with food or milk to minimize GI irritation.'
+        ],
+        precautions: [
+          'Sample 12 hours post-dose trough at steady state (5–7 days after initiation or dose change).',
+          'Monitor SCr/eGFR, serum electrolytes (Na⁺), TSH, and Ca²⁺ periodically.',
+          'Check CPPH 3rd Ed p. 352+ for complete toxicity & management guidance.'
+        ]
+      }
+    };
+
+    function renderInteractionList(items, dotColor) {
+      return `<ul class="space-y-1 text-[10px] text-slate-700">${items.map(i => `<li class="flex gap-1.5"><span class="mt-1.5 w-1.5 h-1.5 rounded-full shrink-0 ${dotColor}"></span><span>${i}</span></li>`).join('')}</ul>`;
+    }
+
+    function renderInteractionsBox(key) {
+      const data = INTERACTIONS[key];
+      if (!data) return '';
+      return `
+        <div class="pt-3 mt-3 border-t border-slate-200 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-xs font-extrabold text-slate-900">${data.title}</h3>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700">CPPH 3rd Ed (2026)</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            <div class="p-3 rounded-xl bg-rose-50/60 border border-rose-200 space-y-1">
+              <div class="text-[11px] font-bold text-rose-900">Drugs that INCREASE Level / Toxicity</div>
+              ${renderInteractionList(data.increase, 'bg-rose-500')}
+            </div>
+            <div class="p-3 rounded-xl bg-amber-50/60 border border-amber-200 space-y-1">
+              <div class="text-[11px] font-bold text-amber-900">Drugs that DECREASE Level / Efficacy</div>
+              ${renderInteractionList(data.decrease, 'bg-amber-500')}
+            </div>
+            <div class="p-3 rounded-xl bg-sky-50/60 border border-sky-200 space-y-1">
+              <div class="text-[11px] font-bold text-sky-900">Disease &amp; Condition Factors</div>
+              ${renderInteractionList(data.disease, 'bg-sky-500')}
+            </div>
+            <div class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-200 space-y-1">
+              <div class="text-[11px] font-bold text-emerald-900">Food &amp; Administration</div>
+              ${renderInteractionList(data.foodAdmin, 'bg-emerald-500')}
+            </div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+            <div class="text-[11px] font-bold text-slate-900">Key Precautions &amp; Monitoring</div>
+            ${renderInteractionList(data.precautions, 'bg-teal-600')}
           </div>
         </div>
       `;
@@ -1171,30 +1332,39 @@
     // TAB 8: IMMUNOSUPPRESSANTS
     // =========================================================================
     function renderImm() {
-      const i = state.imm;
-      const presets = IMM_PRESETS[i.drug] || IMM_PRESETS.csa;
-      const p = presets.find(x => x.id === i.indication) || presets[0];
-      const newDose = i.level > 0 ? i.currentDose * (i.targetLevel / i.level) : 0;
+      const m = state.imm;
+      const presets = IMM_PRESETS[m.drug] || IMM_PRESETS.csa;
+      const activePreset = presets.find(p => p.id === m.indication) || presets[0];
+      const newDose = m.level > 0 ? m.currentDose * (m.targetLevel / m.level) : 0;
       return `
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3 text-[11px]">
-          <h2 class="text-sm font-bold text-slate-900">Immunosuppressants (EDTA Whole Blood)</h2>
-          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-            <label>Drug<select onchange="state.imm.drug=this.value;state.imm.indication=IMM_PRESETS[this.value][0].id;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg bg-white">
-              <option value="csa" ${i.drug==='csa'?'selected':''}>Cyclosporine</option>
-              <option value="tacro" ${i.drug==='tacro'?'selected':''}>Tacrolimus</option>
-              <option value="siro" ${i.drug==='siro'?'selected':''}>Sirolimus</option>
-              <option value="ever" ${i.drug==='ever'?'selected':''}>Everolimus</option>
-              <option value="mpa" ${i.drug==='mpa'?'selected':''}>MPA</option>
-            </select></label>
-            <label>Organ / Phase<select onchange="state.imm.indication=this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg bg-white">
-              ${presets.map(x => `<option value="${x.id}" ${x.id===p.id?'selected':''}>${x.label}</option>`).join('')}
-            </select></label>
-            <label>Current Dose (mg)<input type="number" step="1" value="${i.currentDose}" oninput="state.imm.currentDose=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/></label>
-            <label>Measured (${p.unit})<input type="number" step="0.5" value="${i.level}" oninput="state.imm.level=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/></label>
-            <label>Target (${p.unit})<input type="number" step="0.5" value="${i.targetLevel}" oninput="state.imm.targetLevel=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/></label>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-bold text-slate-900">Immunosuppressants (EDTA Whole Blood / Plasma)</h2>
+            <div class="flex flex-wrap gap-1.5">
+              ${['csa','tacro','siro','ever','mpa'].map(d => `
+                <button onclick="state.imm.drug='${d}';state.imm.indication=IMM_PRESETS['${d}'][0].id;renderMain()"
+                  class="px-2.5 py-1.5 rounded-xl font-bold uppercase ${m.drug===d?'bg-teal-700 text-white':'bg-slate-100 text-slate-700'}">${d}</button>
+              `).join('')}
+            </div>
           </div>
-          ${renderRangeBarSVG(i.level, 0, p.high * 1.5, p.low, p.high, p.unit, `${i.drug.toUpperCase()} — ${p.label}`)}
-          <div class="p-3 rounded-xl bg-teal-50 border border-teal-200">Proportional New Dose: <strong class="num">${fmt(newDose, 1)} mg</strong></div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <label>Preset / Organ
+              <select onchange="state.imm.indication=this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg bg-white">
+                ${presets.map(p => `<option value="${p.id}" ${activePreset.id===p.id?'selected':''}>${p.label} (${p.low}–${p.high})</option>`).join('')}
+              </select>
+            </label>
+            <label>Current Dose (mg)
+              <input type="number" step="0.5" value="${m.currentDose}" oninput="state.imm.currentDose=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/>
+            </label>
+            <label>Measured C₀ (${activePreset.unit})
+              <input type="number" step="0.1" value="${m.level}" oninput="state.imm.level=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/>
+            </label>
+            <label>Target C₀ (${activePreset.unit})
+              <input type="number" step="0.1" value="${m.targetLevel}" oninput="state.imm.targetLevel=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/>
+            </label>
+          </div>
+          ${renderRangeBarSVG(m.level, 0, Math.max(activePreset.high * 2, m.level * 1.2, 10), activePreset.low, activePreset.high, activePreset.unit, `${m.drug.toUpperCase()} — ${activePreset.label}`)}
+          <div class="p-3 rounded-xl bg-teal-50 border border-teal-200">Proportional Adjusted Dose: <strong class="num">${fmt(newDose, 2)} mg</strong> (correlate with clinical status &amp; organ function).</div>
         </div>
       `;
     }
@@ -1203,119 +1373,33 @@
     // TAB 9: ANTIFUNGALS
     // =========================================================================
     function renderAF() {
-      const a = state.af;
-      const meta = {
-        vori: { label: 'Voriconazole', low: 1.0, high: 5.5, linear: false, note: 'Nonlinear PK (Michaelis-Menten): DO NOT use proportional calc. Adjust by ±50–100 mg/day (CPPH p. 123).' },
-        posa: { label: 'Posaconazole (DR Tab)', low: 0.7, high: 3.75, linear: true, round: 100, note: 'Linear PK (200–400 mg/day): proportional calc rounded to nearest 100 mg (CPPH p. 112).' },
-        fluco: { label: 'Fluconazole', low: 10, high: 15, linear: true, round: 50, note: 'Linear PK: proportional calc rounded to nearest 50–100 mg (CPPH p. 84).' },
-        isavu: { label: 'Isavuconazole', low: 1.0, high: 5.0, linear: true, round: 100, note: 'Linear PK (up to 600 mg/day): proportional calc rounded to nearest 100 mg (CPPH p. 93).' },
-        itra: { label: 'Itraconazole', low: 1.0, high: 4.0, linear: false, note: 'Nonlinear PK: DO NOT use proportional calc. Adjust by ±100–200 mg/day; check food/PPI (CPPH p. 100).' },
-        '5fc': { label: 'Flucytosine (5-FC)', low: 25, high: 50, linear: true, round: 250, note: 'Linear PK: proportional calc rounded to nearest 250 mg. Avoid peak >100 mg/L (CPPH p. 70).' },
-      };
-      const m = meta[a.drug] || meta.vori;
-      const propExact = a.level > 0 ? a.currentDose * (a.targetLevel / a.level) : 0;
-      const propRound = m.linear ? Math.round(propExact / m.round) * m.round : 0;
-
+      const f = state.af;
+      const isVori = f.drug === 'vori';
+      const low = isVori ? 1.0 : 0.7;
+      const high = isVori ? 5.5 : 3.75;
+      const newDose = f.level > 0 ? f.currentDose * (f.targetLevel / f.level) : 0;
       return `
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3 text-[11px]">
-          <h2 class="text-sm font-bold text-slate-900">Antifungals TDM (CPPH 3rd Ed 2026)</h2>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            <label>Drug<select onchange="state.af.drug=this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg bg-white">
-              <option value="vori" ${a.drug==='vori'?'selected':''}>Voriconazole (1–5.5 mg/L)</option>
-              <option value="posa" ${a.drug==='posa'?'selected':''}>Posaconazole (≥0.7–3.75)</option>
-              <option value="fluco" ${a.drug==='fluco'?'selected':''}>Fluconazole (10–15 mg/L)</option>
-              <option value="isavu" ${a.drug==='isavu'?'selected':''}>Isavuconazole (1–5 mg/L)</option>
-              <option value="itra" ${a.drug==='itra'?'selected':''}>Itraconazole (1–4 mg/L)</option>
-              <option value="5fc" ${a.drug==='5fc'?'selected':''}>Flucytosine (25–50 mg/L)</option>
-            </select></label>
-            <label>Current Dose (mg)<input type="number" step="50" value="${a.currentDose}" oninput="state.af.currentDose=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/></label>
-            <label>Measured Trough (mg/L)<input type="number" step="0.1" value="${a.level}" oninput="state.af.level=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/></label>
-            <label>Target Trough (mg/L)<input type="number" step="0.1" value="${a.targetLevel}" oninput="state.af.targetLevel=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/></label>
-          </div>
-          ${renderRangeBarSVG(a.level, 0, Math.max(8, m.high * 1.6), m.low, m.high, 'mg/L', m.label)}
-          ${m.linear ? `
-            <div class="p-3 rounded-xl bg-teal-50 border border-teal-200">
-              Proportional New Dose: <strong class="num">${propRound} mg</strong> <span class="text-[10px]">(Exact: ${fmt(propExact, 0)} mg)</span>
-              <div class="text-[10px] text-teal-800 mt-0.5">${m.note}</div>
-            </div>
-          ` : `
-            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-950">
-              <strong>Stepwise Adjustment Required:</strong> ${m.note}
-            </div>
-          `}
-        </div>
-      `;
-    }
-    // =========================================================================
-    // TAB 11: ANTIDOTE QUICK-REF (IV NAC, L-CARNITINE, DIGOXIN FAB, NaHCO3)
-    // =========================================================================
-    function renderAntidotes() {
-      const a = state.antidote;
-      const abw = state.patient.abw;
-      const wtNac = Math.min(110, abw);
-      const lcLoad = Math.min(6000, Math.round(100 * abw));
-      const lcMaint = Math.round(15 * abw);
-      const fabVials = Math.ceil((a.digoxinLevel * abw) / 100);
-      const bicarbLow = Math.round(1 * abw);
-      const bicarbHigh = Math.round(2 * abw);
-
-      return `
-        <div class="space-y-4 text-[11px]">
-          <!-- IV NAC -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h2 class="text-sm font-bold text-slate-900">1. IV N-Acetylcysteine (NAC) — Paracetamol Toxicity (ABW cap 110 kg: ${fmt(wtNac,1)} kg)</h2>
-              <div class="flex gap-1">
-                <button onclick="state.antidote.nacRegimen='2bag';renderMain()" class="px-2.5 py-1 rounded-lg font-bold ${a.nacRegimen==='2bag'?'bg-teal-700 text-white':'bg-slate-100'}">2-Bag (20 hr)</button>
-                <button onclick="state.antidote.nacRegimen='3bag';renderMain()" class="px-2.5 py-1 rounded-lg font-bold ${a.nacRegimen==='3bag'?'bg-teal-700 text-white':'bg-slate-100'}">3-Bag (21 hr)</button>
-              </div>
-            </div>
-            ${a.nacRegimen === '2bag' ? `
-              <div class="p-3 rounded-xl bg-teal-50 border border-teal-200 space-y-1">
-                <div><strong>Bag 1 (200 mg/kg over 4 hr):</strong> <span class="num">${fmt(200 * wtNac, 0)} mg</span> in 500 mL D5% (125 mL/hr)</div>
-                <div><strong>Bag 2 (100 mg/kg over 16 hr):</strong> <span class="num">${fmt(100 * wtNac, 0)} mg</span> in 1000 mL D5% (62.5 mL/hr)</div>
-              </div>
-            ` : `
-              <div class="p-3 rounded-xl bg-teal-50 border border-teal-200 space-y-1">
-                <div><strong>Bag 1 (150 mg/kg over 1 hr):</strong> <span class="num">${fmt(150 * wtNac, 0)} mg</span> in 200 mL D5%</div>
-                <div><strong>Bag 2 (50 mg/kg over 4 hr):</strong> <span class="num">${fmt(50 * wtNac, 0)} mg</span> in 500 mL D5%</div>
-                <div><strong>Bag 3 (100 mg/kg over 16 hr):</strong> <span class="num">${fmt(100 * wtNac, 0)} mg</span> in 1000 mL D5%</div>
-              </div>
-            `}
-          </div>
-
-          <!-- L-Carnitine (Valproic Acid Toxicity) -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-2">
-            <h2 class="text-sm font-bold text-slate-900">2. IV L-Carnitine — Severe Valproic Acid Toxicity (CPPH p. 192)</h2>
-            <p class="text-slate-600 text-[10px]">Indication: VPA-induced coma, hyperammonaemia, hepatotoxicity, or serum VPA &gt;450 mg/L.</p>
-            <div class="p-3 rounded-xl bg-teal-50 border border-teal-200 space-y-1">
-              <div><strong>Loading (100 mg/kg IV over 30 min, max 6 g):</strong> <span class="num font-bold">${lcLoad} mg IV</span></div>
-              <div><strong>Maintenance (15 mg/kg IV q4h):</strong> <span class="num font-bold">${lcMaint} mg IV q4h</span> until clinical improvement</div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-bold text-slate-900">Antifungals TDM (Trough Level)</h2>
+            <div class="flex gap-1.5">
+              <button onclick="state.af.drug='vori';renderMain()" class="px-2.5 py-1.5 rounded-xl font-bold ${isVori?'bg-teal-700 text-white':'bg-slate-100 text-slate-700'}">Voriconazole</button>
+              <button onclick="state.af.drug='posa';renderMain()" class="px-2.5 py-1.5 rounded-xl font-bold ${!isVori?'bg-teal-700 text-white':'bg-slate-100 text-slate-700'}">Posaconazole</button>
             </div>
           </div>
-
-          <!-- Digoxin Immune Fab & Urinary Alkalinisation -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-2">
-              <h2 class="text-sm font-bold text-slate-900">3. Digoxin Immune Fab Calculator</h2>
-              <label class="block">Serum Digoxin (µg/L or ng/mL)
-                <input type="number" step="0.5" value="${a.digoxinLevel}" oninput="state.antidote.digoxinLevel=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/>
-              </label>
-              <div class="p-3 rounded-xl bg-teal-50 border border-teal-200">
-                Estimated Dose: <strong class="num text-sm">${fabVials} vial(s)</strong>
-                <div class="text-[10px] text-teal-800 mt-0.5">Formula: (Level × ${fmt(abw,1)} kg) ÷ 100, rounded up.</div>
-              </div>
-            </div>
-
-            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-2">
-              <h2 class="text-sm font-bold text-slate-900">4. Urinary Alkalinisation (NaHCO₃)</h2>
-              <p class="text-slate-600 text-[10px]">For Salicylate or Phenobarbitone toxicity (CPPH p. 154). Target urine pH 7.5–8.0.</p>
-              <div class="p-3 rounded-xl bg-teal-50 border border-teal-200 space-y-1">
-                <div><strong>Bolus (1–2 mEq/kg IV):</strong> <span class="num font-bold">${bicarbLow}–${bicarbHigh} mEq IV</span></div>
-                <div class="text-[10px] text-slate-700">Maintenance: 2–3 ampules NaHCO₃ in 1 L D5W at 1.5–2× maintenance rate. Monitor K⁺ closely.</div>
-              </div>
-            </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <label>Current Dose (mg)
+              <input type="number" step="50" value="${f.currentDose}" oninput="state.af.currentDose=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/>
+            </label>
+            <label>Measured Trough (mg/L)
+              <input type="number" step="0.1" value="${f.level}" oninput="state.af.level=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/>
+            </label>
+            <label>Target Trough (mg/L)
+              <input type="number" step="0.1" value="${f.targetLevel}" oninput="state.af.targetLevel=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/>
+            </label>
           </div>
+          ${renderRangeBarSVG(f.level, 0, isVori ? 10 : 6, low, high, 'mg/L', isVori ? 'Voriconazole Trough' : 'Posaconazole Trough (Prophylaxis ≥0.7 / Treatment ≥1.0)')}
+          <div class="p-3 rounded-xl bg-teal-50 border border-teal-200">Proportional Adjusted Dose: <strong class="num">${fmt(newDose, 0)} mg</strong> (note: voriconazole has nonlinear PK; adjust cautiously).</div>
         </div>
       `;
     }
@@ -1325,38 +1409,85 @@
     // =========================================================================
     function renderTox() {
       const t = state.tox;
-      const hrs = Math.max(4, Math.min(24, t.hoursPost || 4));
-      const nomoThreshold = 150 * Math.pow(0.5, (hrs - 4) / 4);
-      const needsNac = t.hoursPost >= 4 && t.paracetamol >= nomoThreshold;
-
+      const pcmLine = t.hoursPost >= 4 ? 150 * Math.pow(0.5, (t.hoursPost - 4) / 4) : null;
+      const pcmAbove = pcmLine !== null && t.paracetamol >= pcmLine;
       return `
         <div class="space-y-4 text-[11px]">
           <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
-            <h2 class="text-sm font-bold text-slate-900">Paracetamol — Rumack-Matthew Nomogram (150 mg/L @ 4h line)</h2>
-            <div class="grid grid-cols-2 gap-3 max-w-md">
+            <h2 class="text-sm font-bold text-slate-900">Paracetamol — Rumack-Matthew Treatment Line (150 mg/L at 4h)</h2>
+            <div class="grid grid-cols-2 gap-2.5 max-w-md">
               <label>Paracetamol Level (mg/L)
                 <input type="number" step="5" value="${t.paracetamol}" oninput="state.tox.paracetamol=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/>
               </label>
-              <label>Hours Post-Ingestion (4–24 hr)
-                <input type="number" step="0.5" min="4" max="24" value="${t.hoursPost}" oninput="state.tox.hoursPost=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/>
+              <label>Hours Post-Ingestion
+                <input type="number" step="0.5" min="0" max="24" value="${t.hoursPost}" oninput="state.tox.hoursPost=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/>
               </label>
             </div>
-            <div class="p-3 rounded-xl border ${needsNac ? 'bg-rose-50 border-rose-200 text-rose-950' : 'bg-teal-50 border-teal-200 text-teal-950'}">
-              <div class="font-bold">Treatment Line at ${fmt(hrs,1)} hr: <span class="num">${fmt(nomoThreshold, 1)} mg/L</span></div>
-              <div class="mt-0.5">${needsNac ? '<strong>ABOVE TREATMENT LINE:</strong> Start IV NAC immediately (see Antidote Quick-Ref tab).' : 'Below treatment line (confirm accurate time of ingestion & acute single overdose).'}</div>
+            <div class="p-3 rounded-xl border ${pcmLine === null ? 'bg-amber-50 border-amber-200 text-amber-950' : pcmAbove ? 'bg-rose-50 border-rose-200 text-rose-950' : 'bg-teal-50 border-teal-200 text-teal-950'}">
+              ${pcmLine === null
+                ? 'Sample drawn <strong>&lt;4 hours</strong> post-ingestion — nomogram is not valid. Repeat at 4 hours.'
+                : `At <strong>${fmt(t.hoursPost,1)}h</strong>, treatment threshold is <strong class="num">${fmt(pcmLine,1)} mg/L</strong>. Patient level (${fmt(t.paracetamol,1)} mg/L) is <strong>${pcmAbove ? 'ABOVE threshold — START IV NAC' : 'BELOW threshold'}</strong>.`}
             </div>
           </div>
 
           <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
-            <h2 class="text-sm font-bold text-slate-900">Salicylate Toxicity</h2>
-            <label class="block max-w-xs">Serum Salicylate (mg/dL)
+            <h2 class="text-sm font-bold text-slate-900">Salicylate Level Reference</h2>
+            <label class="block max-w-xs">Salicylate Level (mg/dL)
               <input type="number" step="1" value="${t.salicylate}" oninput="state.tox.salicylate=+this.value;renderMain()" class="mt-1 w-full px-2 py-1.5 border rounded-lg num"/>
             </label>
-            ${renderRangeBarSVG(t.salicylate, 0, 120, 15, 30, 'mg/dL', 'Salicylate Concentration')}
-            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-950">
-              Therapeutic: <strong>15–30 mg/dL</strong> &bull; Moderate toxicity: <strong>&gt;40 mg/dL</strong> (consider urinary alkalinisation) &bull; Severe / HD indication: <strong>&gt;100 mg/dL</strong> acute or symptomatic.
+            ${renderRangeBarSVG(t.salicylate, 0, 120, 15, 30, 'mg/dL', 'Salicylate Concentration (Toxicity >30 mg/dL)')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // TAB 11: ANTIDOTE QUICK-REF (IV NAC)
+    // =========================================================================
+    function renderAntidotes() {
+      const wt = Math.min(110, Math.max(10, state.patient.abw));
+      const a = state.antidote;
+      const bag1_2 = Math.round(200 * wt);
+      const bag2_2 = Math.round(100 * wt);
+      const bag1_3 = Math.round(150 * wt);
+      const bag2_3 = Math.round(50 * wt);
+      const bag3_3 = Math.round(100 * wt);
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3 text-[11px]">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-bold text-slate-900">IV N-Acetylcysteine (NAC) Quick-Ref (Capped at 110 kg: ${fmt(wt,1)} kg)</h2>
+            <div class="flex gap-1.5">
+              <button onclick="state.antidote.nacRegimen='2bag';renderMain()" class="px-2.5 py-1.5 rounded-xl font-bold ${a.nacRegimen==='2bag'?'bg-teal-700 text-white':'bg-slate-100 text-slate-700'}">2-Bag Regimen</button>
+              <button onclick="state.antidote.nacRegimen='3bag';renderMain()" class="px-2.5 py-1.5 rounded-xl font-bold ${a.nacRegimen==='3bag'?'bg-teal-700 text-white':'bg-slate-100 text-slate-700'}">3-Bag Regimen</button>
             </div>
           </div>
+          ${a.nacRegimen === '2bag' ? `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="p-3 rounded-xl bg-teal-50 border border-teal-200">
+                <div class="font-bold text-teal-950">Bag 1 (200 mg/kg over 4 hr)</div>
+                <div class="text-base font-extrabold num mt-0.5">${bag1_2} mg in 500 mL D5%</div>
+              </div>
+              <div class="p-3 rounded-xl bg-teal-50 border border-teal-200">
+                <div class="font-bold text-teal-950">Bag 2 (100 mg/kg over 16 hr)</div>
+                <div class="text-base font-extrabold num mt-0.5">${bag2_2} mg in 1000 mL D5%</div>
+              </div>
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div class="p-3 rounded-xl bg-teal-50 border border-teal-200">
+                <div class="font-bold text-teal-950">Bag 1 (150 mg/kg over 1 hr)</div>
+                <div class="text-base font-extrabold num mt-0.5">${bag1_3} mg in 200 mL D5%</div>
+              </div>
+              <div class="p-3 rounded-xl bg-teal-50 border border-teal-200">
+                <div class="font-bold text-teal-950">Bag 2 (50 mg/kg over 4 hr)</div>
+                <div class="text-base font-extrabold num mt-0.5">${bag2_3} mg in 500 mL D5%</div>
+              </div>
+              <div class="p-3 rounded-xl bg-teal-50 border border-teal-200">
+                <div class="font-bold text-teal-950">Bag 3 (100 mg/kg over 16 hr)</div>
+                <div class="text-base font-extrabold num mt-0.5">${bag3_3} mg in 1000 mL D5%</div>
+              </div>
+            </div>
+          `}
         </div>
       `;
     }
