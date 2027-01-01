@@ -185,6 +185,9 @@
               <button data-calc="withhold" class="calc-nav-btn w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 border border-transparent transition-colors">
                 8. Withhold Time Estimator (High Level)
               </button>
+              <button data-calc="immunosuppressant" class="calc-nav-btn w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 border border-transparent transition-colors">
+                9. Immunosuppressants (Organ-Specific)
+              </button>
             </div>
           </div>
 
@@ -1383,195 +1386,276 @@
             </div>
           </div>
 
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 3: DRUG, GENE & FOOD INTERACTIONS ==================== -->
-    <section id="tab-interactions" class="hidden space-y-6">
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div class="bg-white rounded-xl border border-brand-200 p-4 shadow-sm">
-          <p class="text-xs font-semibold text-brand-700 uppercase tracking-wide">1. Drug–Drug Interactions</p>
-          <p class="text-sm font-bold text-slate-900 mt-1">CYP450, UGT, P-gp &amp; Additive Toxicity</p>
-          <p class="text-xs text-slate-600 mt-1">Highlights major inhibitors, inducers, protein-binding displacement, and nephro/ototoxic combinations.</p>
-        </div>
-        <div class="bg-white rounded-xl border border-violet-200 p-4 shadow-sm">
-          <p class="text-xs font-semibold text-violet-700 uppercase tracking-wide">2. Drug–Gene (Pharmacogenomics)</p>
-          <p class="text-sm font-bold text-slate-900 mt-1">Malaysian / Asian PGx Relevance</p>
-          <p class="text-xs text-slate-600 mt-1">Covers HLA-B*1502 (CBZ/PHT), CYP2C19 (Voriconazole), CYP3A5 (Tacrolimus), CYP2C9, and MT-RNR1.</p>
-        </div>
-        <div class="bg-white rounded-xl border border-amber-200 p-4 shadow-sm">
-          <p class="text-xs font-semibold text-amber-800 uppercase tracking-wide">3. Drug–Food &amp; Enteral Feeds</p>
-          <p class="text-sm font-bold text-slate-900 mt-1">Absorption &amp; Administration Timing</p>
-          <p class="text-xs text-slate-600 mt-1">Critical feeding-tube holds (Phenytoin), high-fat meal requirements (Itraconazole/Posaconazole), and grapefruit/pomelo alerts.</p>
-        </div>
-      </div>
-
-      <!-- Search & Filter Controls -->
-      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-4">
-        <div class="flex flex-col md:flex-row md:items-center gap-3">
-          <div class="relative flex-1">
-            <input id="int-search" type="text" placeholder="Search drug, interacting agent (e.g. rifampicin, carbapenem, omeprazole), gene (HLA-B*1502, CYP2C19), or food..."
-              class="w-full px-4 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-600 bg-slate-50/50" />
-          </div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <button type="button" data-flag="all" onclick="setIntFlag('all')" class="int-flag-btn px-2.5 py-1 rounded-md text-xs font-medium bg-slate-800 text-white">All Flags</button>
-            <button type="button" data-flag="pgx" onclick="setIntFlag('pgx')" class="int-flag-btn px-2.5 py-1 rounded-md text-xs font-medium bg-violet-50 text-violet-700 border border-violet-200 hover:bg-violet-100">High PGx Impact</button>
-            <button type="button" data-flag="food" onclick="setIntFlag('food')" class="int-flag-btn px-2.5 py-1 rounded-md text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100">Critical Food / Feed</button>
-            <span class="text-xs text-slate-500 ml-1"><strong id="int-count" class="text-slate-800">17</strong> entries</span>
-          </div>
-        </div>
-        <div id="int-category-pills" class="flex flex-wrap gap-2"></div>
-      </div>
-
-      <!-- Rendered Interaction Cards -->
-      <div id="interactions-list" class="space-y-4"></div>
-    </section>
-
-    <!-- ==================== TAB 4: SAMPLING & INTERPRETATION GUIDE ==================== -->
-    <section id="tab-guide" class="hidden space-y-6">
-      <!-- Top Row: Safety Protocol & Steady State Rules -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <!-- Blood Drawing Safety Protocol -->
-        <div class="bg-white rounded-xl border border-red-200 shadow-sm overflow-hidden">
-          <div class="bg-red-50 px-5 py-3.5 border-b border-red-200 flex items-center justify-between">
-            <h3 class="font-bold text-red-900">1. Blood Drawing Safety Protocol</h3>
-            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-red-100 text-red-800 border border-red-200">Mandatory</span>
-          </div>
-          <ul class="p-5 space-y-3 text-sm text-slate-700">
-            <li class="flex items-start gap-2.5">
-              <span class="w-5 h-5 rounded-full bg-red-100 text-red-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">1</span>
-              <span><strong>Opposite Arm Rule (IV Drugs):</strong> Always draw TDM blood samples from the <strong>opposite arm</strong> to where the IV dose is infused.</span>
-            </li>
-            <li class="flex items-start gap-2.5">
-              <span class="w-5 h-5 rounded-full bg-red-100 text-red-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">2</span>
-              <span><strong>Avoid Chemoports &amp; Same Infusion Lumen:</strong> Residual drug adheres to catheter walls and causes falsely high concentrations, leading to inappropriate dose reductions or under-treatment.</span>
-            </li>
-            <li class="flex items-start gap-2.5">
-              <span class="w-5 h-5 rounded-full bg-red-100 text-red-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">3</span>
-              <span><strong>Prevent Hemolysis &amp; Clotting Errors:</strong> Avoid prolonged tourniquet application and vigorous shaking; invert EDTA whole-blood tubes gently 8–10 times.</span>
-            </li>
-            <li class="flex items-start gap-2.5">
-              <span class="w-5 h-5 rounded-full bg-red-100 text-red-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">4</span>
-              <span><strong>Exact Time Documentation:</strong> Record exact <em>last dose time</em>, <em>IV infusion start &amp; stop times</em>, and <em>exact blood draw time</em> on the TDM request form.</span>
-            </li>
-          </ul>
-        </div>
-
-        <!-- Steady State & Timing Rules -->
-        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-          <div class="bg-brand-50 px-5 py-3.5 border-b border-brand-200 flex items-center justify-between">
-            <h3 class="font-bold text-brand-900">2. Steady-State &amp; Sampling Timing Rules</h3>
-            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white text-brand-700 border border-brand-200">PK Principles</span>
-          </div>
-          <div class="p-5 space-y-3 text-sm text-slate-700">
-            <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
-              <p class="font-semibold text-slate-900 text-xs uppercase tracking-wide">4–5 Half-Lives Rule</p>
-              <p class="text-xs text-slate-600 mt-1">Routine TDM should be drawn at <strong>steady state (4–5 × t½)</strong> after initiation or any dose change. Sampling too early underestimates true steady-state accumulation.</p>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-              <div class="p-3 rounded-lg border border-slate-200">
-                <p class="font-bold text-slate-900">Pre-Dose (Trough / C0)</p>
-                <p class="text-slate-600 mt-1">Draw <strong>≤ 30 min immediately prior</strong> to the next scheduled dose (most ASMs, antifungals, immunosuppressants, Vancomycin/AG troughs).</p>
+          <!-- 9. IMMUNOSUPPRESSANTS (ORGAN-SPECIFIC — CPPH 3RD ED 2026) -->
+          <div id="calc-immunosuppressant" class="calc-panel hidden bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div>
+                <h3 class="text-lg font-bold text-slate-900">Immunosuppressant Organ-Specific TDM Calculator</h3>
+                <p class="text-xs text-slate-500">CPPH 3rd Ed (2026) — Initial Dosing, Organ &amp; Post-Transplant Target Levels, and Dose Adjustments</p>
               </div>
-              <div class="p-3 rounded-lg border border-slate-200">
-                <p class="font-bold text-slate-900">Post-Dose (Peak / Cpost)</p>
-                <p class="text-slate-600 mt-1">Wait for distribution phase to complete: <strong>30 min post-IVI</strong> for Aminoglycosides (MDD) and <strong>1–2 hr post-IVI</strong> for Vancomycin AUC.</p>
-              </div>
-              <div class="p-3 rounded-lg border border-slate-200">
-                <p class="font-bold text-slate-900">SDD / EID Aminoglycosides</p>
-                <p class="text-slate-600 mt-1">Draw two timed levels at <strong>C2 (2 hr)</strong> and <strong>C6 (6 hr)</strong> post-dose to calculate patient-specific Ke, t½, and Drug-Free Period (DFP 2–8 hr).</p>
-              </div>
-              <div class="p-3 rounded-lg border border-slate-200">
-                <p class="font-bold text-slate-900">When to Sample Early (Non-SS)</p>
-                <p class="text-slate-600 mt-1">Suspected acute toxicity/overdose, rapid AKI (SCr ↑ &gt;25–50%), post-loading dose verification, or life-threatening treatment failure.</p>
+              <div class="flex flex-wrap bg-slate-100 p-1 rounded-lg text-xs font-medium gap-1">
+                <button onclick="setSubTab('is', 'tac')" id="is-btn-tac" class="is-sub-btn px-2.5 py-1.5 rounded-md bg-white text-brand-700 shadow-sm">A. Tacrolimus</button>
+                <button onclick="setSubTab('is', 'csa')" id="is-btn-csa" class="is-sub-btn px-2.5 py-1.5 rounded-md text-slate-600">B. Cyclosporine</button>
+                <button onclick="setSubTab('is', 'mpa')" id="is-btn-mpa" class="is-sub-btn px-2.5 py-1.5 rounded-md text-slate-600">C. MPA (MMF/MPS)</button>
+                <button onclick="setSubTab('is', 'srl')" id="is-btn-srl" class="is-sub-btn px-2.5 py-1.5 rounded-md text-slate-600">D. Sirolimus</button>
+                <button onclick="setSubTab('is', 'evr')" id="is-btn-evr" class="is-sub-btn px-2.5 py-1.5 rounded-md text-slate-600">E. Everolimus</button>
               </div>
             </div>
-          </div>
-        </div>
-      </div>
 
-      <!-- Specimen Tubes & Handling -->
-      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200">
-          <h3 class="font-bold text-slate-900">3. Specimen Tube &amp; Pre-Analytical Handling Guide</h3>
-        </div>
-        <div class="p-5 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-          <div class="p-4 rounded-xl border border-red-200 bg-red-50/30 space-y-1.5">
-            <div class="font-bold text-red-900 text-sm">Plain (Red) / SST (Yellow) — Serum</div>
-            <p class="text-slate-700"><strong>Drugs:</strong> Gentamicin, Amikacin, Vancomycin, Phenytoin, Carbamazepine, Phenobarbitone, Valproic Acid, Digoxin, Theophylline, Azole Antifungals, Paracetamol, Salicylate, MTX.</p>
-            <p class="text-slate-600"><strong>Lab Caution:</strong> Gel separators in SST tubes can adsorb lipophilic drugs (e.g., Phenytoin, CBZ, Phenobarbitone) if stored prolonged before centrifugation — confirm if your hospital lab requires <strong>plain red-top without gel</strong>.</p>
-          </div>
-          <div class="p-4 rounded-xl border border-purple-200 bg-purple-50/30 space-y-1.5">
-            <div class="font-bold text-purple-900 text-sm">EDTA (Purple) — Whole Blood</div>
-            <p class="text-slate-700"><strong>Drugs:</strong> Cyclosporine (C0/C2), Tacrolimus (C0), Sirolimus, Everolimus.</p>
-            <p class="text-slate-600"><strong>Why Whole Blood?</strong> These immunosuppressants partition extensively into erythrocytes (RBCs) in a temperature-dependent manner. Do <strong>not</strong> centrifuge for serum; invert gently to prevent micro-clots.</p>
-          </div>
-          <div class="p-4 rounded-xl border border-amber-200 bg-amber-50/30 space-y-1.5">
-            <div class="font-bold text-amber-900 text-sm">Special Handling &amp; Transport</div>
-            <p class="text-slate-700"><strong>Methotrexate:</strong> Protect sample from light (wrap in foil) to prevent photodegradation.</p>
-            <p class="text-slate-700"><strong>Ammonia (VPA toxicity):</strong> Place on ice immediately and send STAT to lab (delay falsely elevates NH₃).</p>
-            <p class="text-slate-600"><strong>Free Phenytoin:</strong> Avoid heparinized tubes if possible (heparin activates lipoprotein lipase → ↑ free fatty acids → displaces phenytoin in vitro).</p>
-          </div>
-        </div>
-      </div>
+            <!-- 9A. TACROLIMUS -->
+            <div id="is-sub-tac" class="is-sub-panel p-5 grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div class="space-y-3">
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Transplant Organ / Indication</label>
+                    <select id="is-tac-organ" onchange="onISTacOrganChange()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg">
+                      <option value="kidney">Kidney Transplant</option>
+                      <option value="liver">Liver Transplant</option>
+                      <option value="heart">Heart Transplant</option>
+                      <option value="lung">Lung Transplant</option>
+                      <option value="hsct">HSCT / BMT (GVHD)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Time Post-Tx / Regimen</label>
+                    <select id="is-tac-phase" onchange="onISTacPhaseChange()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"></select>
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Body Weight (kg)</label>
+                    <input id="is-tac-wt" type="number" step="0.5" value="65" oninput="calcISTac()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Formulation</label>
+                    <select id="is-tac-form" onchange="calcISTac()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg">
+                      <option value="ir">Immediate Release (IR — BD)</option>
+                      <option value="er">Extended Release (ER — OD)</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                  <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Current TDD (mg/day)</label>
+                    <input id="is-tac-dose" type="number" step="0.5" value="6" oninput="calcISTac()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Measured C0 (µg/L)</label>
+                    <input id="is-tac-cur" type="number" step="0.1" value="5.5" oninput="calcISTac()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Target C0 (µg/L)</label>
+                    <input id="is-tac-des" type="number" step="0.5" value="10" oninput="calcISTac()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+                  </div>
+                </div>
+                <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 text-xs text-slate-600 space-y-1">
+                  <p><strong>Specimen &amp; Timing:</strong> <strong>EDTA (Purple) whole blood</strong>, drawn immediately pre-dose (C0: 12 hr post-IR or 24 hr post-ER). Steady state reached in <strong>2–3 days</strong> after initiation or dose change.</p>
+                  <p><strong>C0/D Ratio:</strong> C0/TDD &lt; 1.05 ng/mL per mg/day suggests a <em>fast metabolizer</em> (e.g., CYP3A5*1 expresser) with higher nephrotoxicity/rejection risk.</p>
+                </div>
+              </div>
+              <div id="is-tac-out" class="bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-3"></div>
+            </div>
 
-      <!-- 5-Step Interpretation Framework -->
-      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200">
-          <h3 class="font-bold text-slate-900">4. Five-Step Clinical TDM Interpretation Framework (CPPH)</h3>
-        </div>
-        <div class="p-5 grid grid-cols-1 md:grid-cols-5 gap-3 text-xs">
-          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1.5">
-            <span class="inline-block px-2 py-0.5 rounded bg-brand-700 text-white font-bold">Step 1</span>
-            <h4 class="font-bold text-slate-900">Verify Sampling</h4>
-            <p class="text-slate-600">Confirm steady state, true trough/peak timing, opposite-arm draw, missed doses, and patient adherence before trusting an unexpected level.</p>
-          </div>
-          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1.5">
-            <span class="inline-block px-2 py-0.5 rounded bg-brand-700 text-white font-bold">Step 2</span>
-            <h4 class="font-bold text-slate-900">Assess Patient First</h4>
-            <p class="text-slate-600"><em>Treat the patient, not just the number.</em> Evaluate infection resolution, seizure control, graft function, and clinical signs of toxicity.</p>
-          </div>
-          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1.5">
-            <span class="inline-block px-2 py-0.5 rounded bg-brand-700 text-white font-bold">Step 3</span>
-            <h4 class="font-bold text-slate-900">Check Confounders</h4>
-            <p class="text-slate-600">Review SCr/urine output (AKI vs. ARC), albumin (correct Phenytoin), new interacting drugs/feeds, and formulation switches (e.g., Tacrolimus IR vs. ER).</p>
-          </div>
-          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1.5">
-            <span class="inline-block px-2 py-0.5 rounded bg-brand-700 text-white font-bold">Step 4</span>
-            <h4 class="font-bold text-slate-900">Apply Right PK Model</h4>
-            <p class="text-slate-600">Use <strong>AUC/MIC</strong> for Vancomycin, <strong>DFP</strong> for SDD AG, <strong>Michaelis-Menten</strong> for Phenytoin, and avoid linear scaling for Voriconazole/Itraconazole.</p>
-          </div>
-          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1.5">
-            <span class="inline-block px-2 py-0.5 rounded bg-brand-700 text-white font-bold">Step 5</span>
-            <h4 class="font-bold text-slate-900">Act &amp; Follow Up</h4>
-            <p class="text-slate-600">Maintain, adjust dose/interval, or <strong>withhold &amp; recheck</strong> (use Calculator 8) or start <strong>antidote</strong> (use Calculator 7). Document next TDM date.</p>
-          </div>
-        </div>
-      </div>
+            <!-- 9B. CYCLOSPORINE -->
+            <div id="is-sub-csa" class="is-sub-panel hidden p-5 grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div class="space-y-3">
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Transplant Organ / Indication</label>
+                    <select id="is-csa-organ" onchange="onISCsAOrganChange()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg">
+                      <option value="kidney">Kidney Transplant</option>
+                      <option value="liver">Liver Transplant</option>
+                      <option value="heart">Heart Transplant</option>
+                      <option value="lung">Lung Transplant</option>
+                      <option value="hsct">HSCT / BMT (GVHD)</option>
+                      <option value="autoimmune">Autoimmune / Nephrotic</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Time Post-Tx / Phase</label>
+                    <select id="is-csa-phase" onchange="onISCsAPhaseChange()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"></select>
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Body Weight (kg)</label>
+                    <input id="is-csa-wt" type="number" step="0.5" value="65" oninput="calcISCsA()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Monitoring Parameter</label>
+                    <select id="is-csa-param" onchange="onISCsAPhaseChange()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg">
+                      <option value="c0">C0 (Pre-Dose Trough)</option>
+                      <option value="c2">C2 (2-hr Post-Dose Peak)</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                  <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Current TDD (mg/day)</label>
+                    <input id="is-csa-dose" type="number" step="25" value="250" oninput="calcISCsA()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Measured (µg/L)</label>
+                    <input id="is-csa-cur" type="number" step="5" value="160" oninput="calcISCsA()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Target (µg/L)</label>
+                    <input id="is-csa-des" type="number" step="10" value="250" oninput="calcISCsA()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+                  </div>
+                </div>
+                <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 text-xs text-slate-600 space-y-1">
+                  <p><strong>Specimen &amp; Timing:</strong> <strong>EDTA (Purple) whole blood</strong>. C0 drawn immediately pre-dose; <strong>C2 must be drawn strictly 2 hr ± 15 min</strong> post-dose. Steady state in <strong>2–3 days</strong>. Round to nearest 25 mg (capsules: 25, 50, 100 mg).</p>
+                </div>
+              </div>
+              <div id="is-csa-out" class="bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-3"></div>
+            </div>
 
-      <!-- Special Populations & Pitfalls -->
-      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200">
-          <h3 class="font-bold text-slate-900">5. Special Populations &amp; Common Pitfalls</h3>
-        </div>
-        <div class="p-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
-          <div class="p-3.5 rounded-xl border border-slate-200 space-y-1.5">
-            <h4 class="font-bold text-slate-900">Renal Impairment / HD</h4>
-            <p class="text-slate-600">Aminoglycosides, Vancomycin, Digoxin, &amp; Fluconazole accumulate rapidly in AKI/CKD. For ESRF on regular HD, give Vancomycin <strong>post-HD only</strong> (no dose on non-HD days).</p>
+            <!-- 9C. MYCOPHENOLIC ACID (MMF / EC-MPS) -->
+            <div id="is-sub-mpa" class="is-sub-panel hidden p-5 grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div class="space-y-3">
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Organ / Indication</label>
+                    <select id="is-mpa-organ" onchange="onISMPAOrganChange()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg">
+                      <option value="kidney">Kidney Transplant</option>
+                      <option value="liver">Liver Transplant</option>
+                      <option value="heart">Heart Transplant</option>
+                      <option value="autoimmune">Autoimmune / Lupus Nephritis</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Concomitant CNI</label>
+                    <select id="is-mpa-cni" onchange="calcISMPA()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg">
+                      <option value="tac">Tacrolimus (or CNI-free)</option>
+                      <option value="csa">Cyclosporine (↓ MPA ~30–40%)</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Formulation</label>
+                    <select id="is-mpa-form" onchange="onISMPAFormChange()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg">
+                      <option value="mmf">MMF (CellCept — 250/500 mg)</option>
+                      <option value="mps">EC-MPS (Myfortic — 180/360 mg)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Assessment Method</label>
+                    <select id="is-mpa-mode" onchange="toggleISMPAMode()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg">
+                      <option value="lss">3-Point LSS (C0, C0.5, C2 → AUC)</option>
+                      <option value="direct">Direct AUC0-12h Input</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Current Dose (mg/dose BD)</label>
+                    <input id="is-mpa-dose" type="number" step="50" value="500" oninput="calcISMPA()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Target AUC0-12h (mg·hr/L)</label>
+                    <input id="is-mpa-des" type="number" step="1" value="45" oninput="calcISMPA()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+                  </div>
+                </div>
+                <!-- LSS 3-point inputs -->
+                <div id="is-mpa-lss-wrap" class="grid grid-cols-3 gap-2">
+                  <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">C0 (mg/L)</label>
+                    <input id="is-mpa-c0" type="number" step="0.1" value="1.8" oninput="calcISMPA()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">C0.5 (mg/L)</label>
+                    <input id="is-mpa-c05" type="number" step="0.5" value="8.5" oninput="calcISMPA()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">C2 (mg/L)</label>
+                    <input id="is-mpa-c2" type="number" step="0.5" value="4.2" oninput="calcISMPA()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+                  </div>
+                </div>
+                <!-- Direct AUC input -->
+                <div id="is-mpa-direct-wrap" class="hidden">
+                  <label class="block text-xs font-medium text-slate-700 mb-1">Measured AUC0-12h (mg·hr/L)</label>
+                  <input id="is-mpa-auc" type="number" step="1" value="28" oninput="calcISMPA()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+                </div>
+                <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 text-xs text-slate-600 space-y-1">
+                  <p><strong>Equivalence:</strong> MMF <strong>500 mg ≈ EC-MPS 360 mg</strong>; MMF <strong>1000 mg ≈ EC-MPS 720 mg</strong>. AUC0-12h (30–60 mg·hr/L) is superior to single C0 trough due to enterohepatic recirculation. Note: LSS equations below are validated for MMF.</p>
+                </div>
+              </div>
+              <div id="is-mpa-out" class="bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-3"></div>
+            </div>
+
+            <!-- 9D. SIROLIMUS -->
+            <div id="is-sub-srl" class="is-sub-panel hidden p-5 grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div class="space-y-3">
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Organ &amp; Regimen</label>
+                    <select id="is-srl-organ" onchange="onISSrlOrganChange()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg">
+                      <option value="kidney_cni">Kidney — With CNI</option>
+                      <option value="kidney_free">Kidney — CNI-Free / Minimization</option>
+                      <option value="liver">Liver — CNI-Minimization / Conv.</option>
+                      <option value="heart_cni">Heart — With CNI / CAV</option>
+                      <option value="hsct">HSCT — GVHD Prophylaxis</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Current Dose (mg OD)</label>
+                    <input id="is-srl-dose" type="number" step="0.5" value="2" oninput="calcISSrl()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Measured C0 (µg/L)</label>
+                    <input id="is-srl-cur" type="number" step="0.5" value="14.5" oninput="calcISSrl()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Target C0 (µg/L)</label>
+                    <input id="is-srl-des" type="number" step="0.5" value="8" oninput="calcISSrl()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+                  </div>
+                </div>
+                <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 text-xs text-slate-600 space-y-1">
+                  <p><strong>Long Half-Life (~62 hr):</strong> Wait <strong>5–7 days</strong> (with LD) or <strong>7–14 days</strong> (without LD) after any dose change before repeating C0 (EDTA whole blood). Separate from Cyclosporine by <strong>4 hours</strong>. Avoid in first 30 days post-liver transplant (hepatic artery thrombosis risk).</p>
+                </div>
+              </div>
+              <div id="is-srl-out" class="bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-3"></div>
+            </div>
+
+            <!-- 9E. EVEROLIMUS -->
+            <div id="is-sub-evr" class="is-sub-panel hidden p-5 grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div class="space-y-3">
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Organ &amp; Regimen</label>
+                    <select id="is-evr-organ" onchange="onISEvrOrganChange()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg">
+                      <option value="kidney_cni">Kidney — With Reduced CNI</option>
+                      <option value="kidney_free">Kidney — CNI-Free</option>
+                      <option value="liver">Liver — With Reduced Tacrolimus</option>
+                      <option value="heart">Heart — With Reduced CNI</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Current Dose (mg/dose BD)</label>
+                    <input id="is-evr-dose" type="number" step="0.25" value="0.75" oninput="calcISEvr()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Measured C0 (µg/L)</label>
+                    <input id="is-evr-cur" type="number" step="0.1" value="2.4" oninput="calcISEvr()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Target C0 (µg/L)</label>
+                    <input id="is-evr-des" type="number" step="0.5" value="5.5" oninput="calcISEvr()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+                  </div>
+                </div>
+                <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 text-xs text-slate-600 space-y-1">
+                  <p><strong>Specimen &amp; Timing:</strong> <strong>EDTA (Purple) whole blood</strong>, C0 pre-dose (12 hr post-dose). Steady state reached in <strong>4–5 days</strong> (t½ ~28–30 hr). Tablet strengths: 0.25, 0.5, 0.75, 1 mg. In liver transplant, initiate ≥30 days post-transplant.</p>
+                </div>
+              </div>
+              <div id="is-evr-out" class="bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-3"></div>
+            </div>
           </div>
-          <div class="p-3.5 rounded-xl border border-slate-200 space-y-1.5">
-            <h4 class="font-bold text-slate-900">Obesity (ABW &gt; 1.2× IBW)</h4>
-            <p class="text-slate-600">Use <strong>AdjBW (0.4 factor)</strong> for Aminoglycoside dosing &amp; CrCl. Use <strong>Actual BW (ABW)</strong> for Vancomycin loading doses (cap at 3 g) and AUC-guided maintenance.</p>
-          </div>
-          <div class="p-3.5 rounded-xl border border-slate-200 space-y-1.5">
-            <h4 class="font-bold text-slate-900">Hypoalbuminemia</h4>
-            <p class="text-slate-600">Highly protein-bound drugs (Phenytoin ~90%, Valproate ~90%) have higher free fractions when albumin is low. Always apply <strong>Winter-Tozer correction</strong> for Phenytoin.</p>
-          </div>
-          <div class="p-3.5 rounded-xl border border-slate-200 space-y-1.5">
-            <h4 class="font-bold text-slate-900">Critically Ill / ARC</h4>
-            <p class="text-slate-600">Young trauma/sepsis ICU patients may exhibit Augmented Renal Clearance (CrCl &gt;130 mL/min) and expanded Vd, causing subtherapeutic Vancomycin/AG levels — consider CI or early TDM.</p>
-          </div>
+
         </div>
       </div>
     </section>
@@ -1600,6 +1684,7 @@
       { name: 'Phenobarbitone', cat: 'Antiseizure', range: '15–40 mg/L', tox: 'Sedation, respiratory depression (>40 mg/L)', time: 'Trough prior to dose (2–3 wks to steady state)', tube: 'Plain (Red) / SST (Yellow)' },
       { name: 'Valproic Acid', cat: 'Antiseizure', range: '50–100 mg/L', tox: 'Tremor, thrombocytopenia, hyperammonemia', time: 'Trough prior to dose (3–5 days)', tube: 'Plain (Red) / SST (Yellow)' },
       { name: 'Cyclosporine', cat: 'Immunosuppressants', range: 'C0: 100–400 µg/L (varies by organ & time post-tx)', tox: 'Nephrotoxicity, HTN, tremor', time: 'C0 (pre-dose) or C2 (2 hr post-dose)', tube: 'EDTA (Purple) Whole Blood' },
+      { name: 'Mycophenolic Acid (MMF / EC-MPS)', cat: 'Immunosuppressants', range: 'AUC0-12h: 30–60 mg·hr/L | Ref C0: 1.0–3.5 (w/ CSA) or 1.9–4.0 mg/L (w/ TAC)', tox: 'Leukopenia, GI distress/diarrhea, anemia', time: '3-Point LSS (C0, C0.5, C2) preferred over single C0 at steady state (day 5–7)', tube: 'EDTA (Purple) Plasma' },
       { name: 'Tacrolimus', cat: 'Immunosuppressants', range: 'C0: 5–15 µg/L (varies by organ & time post-tx)', tox: 'Nephrotoxicity, neurotoxicity, NODAT', time: 'C0 immediately prior to next dose (2–3 days)', tube: 'EDTA (Purple) Whole Blood' },
       { name: 'Sirolimus', cat: 'Immunosuppressants', range: '4–12 µg/L (depends on regimen)', tox: 'Dyslipidemia, stomatitis, myelosuppression', time: 'Trough prior to dose (5–7 days)', tube: 'EDTA (Purple) Whole Blood' },
       { name: 'Everolimus', cat: 'Immunosuppressants', range: '3–8 µg/L', tox: 'Stomatitis, dyslipidemia, pneumonitis', time: 'Trough prior to dose (4–5 days)', tube: 'EDTA (Purple) Whole Blood' },
@@ -2734,6 +2819,416 @@
         </div>`;
     }
 
+    // ---------- 9. IMMUNOSUPPRESSANTS (ORGAN-SPECIFIC — CPPH 3RD ED 2026) ----------
+    const IS_TAC_TARGETS = {
+      kidney: {
+        initMgKg: [0.1, 0.2],
+        initNote: '0.1–0.2 mg/kg/day (IR divided BD or ER OD; lower 0.1 mg/kg/day if basiliximab/MMF/steroid)',
+        phases: [
+          { id: '0-3m',   label: '0–3 months (Early)',              min: 8,  max: 12, mid: 10 },
+          { id: '3-12m',  label: '3–12 months',                     min: 6,  max: 10, mid: 8  },
+          { id: '>12m',   label: '> 12 months (Maintenance)',       min: 4,  max: 7,  mid: 5.5 },
+          { id: 'mtor',   label: 'With mTORi (Reduced CNI)',        min: 3,  max: 5,  mid: 4  }
+        ]
+      },
+      liver: {
+        initMgKg: [0.1, 0.15],
+        initNote: '0.1–0.15 mg/kg/day divided BD (initiate within 12–24 hr post-transplant; lower if AKI)',
+        phases: [
+          { id: '0-3m',   label: '0–3 months (Early)',              min: 8,  max: 12, mid: 10 },
+          { id: '3-12m',  label: '3–12 months',                     min: 6,  max: 10, mid: 8  },
+          { id: '>12m',   label: '> 12 months (Maintenance)',       min: 4,  max: 7,  mid: 5.5 }
+        ]
+      },
+      heart: {
+        initMgKg: [0.075, 0.15],
+        initNote: '0.075–0.15 mg/kg/day divided BD (higher early trough to prevent acute cellular rejection)',
+        phases: [
+          { id: '0-3m',   label: '0–3 months (Early)',              min: 10, max: 15, mid: 12 },
+          { id: '3-12m',  label: '3–12 months',                     min: 8,  max: 12, mid: 10 },
+          { id: '>12m',   label: '> 12 months (Maintenance)',       min: 5,  max: 10, mid: 7.5 }
+        ]
+      },
+      lung: {
+        initMgKg: [0.1, 0.15],
+        initNote: '0.1–0.15 mg/kg/day divided BD (highest CNI exposure among solid organs)',
+        phases: [
+          { id: '0-3m',   label: '0–3 months (Early)',              min: 12, max: 15, mid: 13.5 },
+          { id: '3-12m',  label: '3–12 months',                     min: 10, max: 12, mid: 11 },
+          { id: '>12m',   label: '> 12 months (Maintenance)',       min: 8,  max: 10, mid: 9  }
+        ]
+      },
+      hsct: {
+        initMgKg: [0.03, 0.06],
+        initNote: 'IV 0.03 mg/kg/day CI (or PO ~0.06–0.12 mg/kg/day BD; IV:PO conversion ≈ 1:3 to 1:4)',
+        phases: [
+          { id: 'gvhd',   label: 'GVHD Prophylaxis / Acute GVHD',   min: 5,  max: 15, mid: 10 }
+        ]
+      }
+    };
+
+    function onISTacOrganChange() {
+      const organ = document.getElementById('is-tac-organ')?.value || 'kidney';
+      const phaseEl = document.getElementById('is-tac-phase');
+      if (!phaseEl || !IS_TAC_TARGETS[organ]) return;
+      phaseEl.innerHTML = IS_TAC_TARGETS[organ].phases.map(p => `<option value="${p.id}">${p.label}</option>`).join('');
+      onISTacPhaseChange();
+    }
+
+    function onISTacPhaseChange() {
+      const organ = document.getElementById('is-tac-organ')?.value || 'kidney';
+      const phaseId = document.getElementById('is-tac-phase')?.value;
+      const p = IS_TAC_TARGETS[organ]?.phases.find(x => x.id === phaseId) || IS_TAC_TARGETS[organ].phases[0];
+      if (p) document.getElementById('is-tac-des').value = p.mid;
+      calcISTac();
+    }
+
+    function calcISTac() {
+      const out = document.getElementById('is-tac-out');
+      if (!out) return;
+      const organ = document.getElementById('is-tac-organ')?.value || 'kidney';
+      const phaseId = document.getElementById('is-tac-phase')?.value;
+      const cfg = IS_TAC_TARGETS[organ];
+      const phase = cfg.phases.find(x => x.id === phaseId) || cfg.phases[0];
+      const wt = val('is-tac-wt');
+      const form = document.getElementById('is-tac-form')?.value || 'ir';
+      const dose = val('is-tac-dose');
+      const cur = val('is-tac-cur');
+      const des = val('is-tac-des');
+
+      const initLow = Math.round((wt * cfg.initMgKg[0]) * 2) / 2;
+      const initHigh = Math.round((wt * cfg.initMgKg[1]) * 2) / 2;
+      const inRange = cur >= phase.min && cur <= phase.max;
+      const statusBadge = cur < phase.min ? badge('Subtherapeutic', 'amber') :
+                          cur > phase.max ? badge('Supratherapeutic', 'red') :
+                                            badge('Within Organ Target', 'teal');
+      const border = cur > phase.max ? 'border-red-300' : cur < phase.min ? 'border-amber-300' : 'border-brand-200';
+
+      const newRaw = cur > 0 ? dose * (des / cur) : 0;
+      const newRnd = Math.max(0.5, Math.round(newRaw * 2) / 2);
+      const splitStr = form === 'ir'
+        ? `${fmt(Math.ceil(newRnd) / 2, 2).replace(/\.00$/, '')} mg AM / ${fmt(Math.floor(newRnd) / 2, 2).replace(/\.00$/, '')} mg PM (IR BD)`
+        : `${fmt(newRnd, 1)} mg OM (ER OD)`;
+      const c0d = dose > 0 ? cur / dose : 0;
+      const fastMet = c0d > 0 && c0d < 1.05;
+
+      out.innerHTML = `
+        <div class="bg-white p-3 rounded-lg border ${border} text-xs space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-semibold text-slate-700 uppercase">Target C0 (${organ.toUpperCase()} • ${phase.label})</span>
+            ${statusBadge}
+          </div>
+          <div class="font-bold text-slate-900 text-base">${phase.min}–${phase.max} µg/L <span class="text-xs font-normal text-slate-500">(Measured: ${fmt(cur,1)} µg/L)</span></div>
+          <div class="text-[11px] text-slate-600">C0/D Ratio: <strong>${fmt(c0d,2)}</strong> (ng/mL per mg/day) ${fastMet ? '<span class="text-amber-700 font-semibold">• Fast metabolizer alert (&lt;1.05)</span>' : ''}</div>
+        </div>
+        <div class="bg-white p-3 rounded-lg border border-brand-200 text-xs space-y-1.5">
+          <div class="text-brand-700 font-semibold uppercase tracking-wide">Proportional Dose Adjustment (Target ${fmt(des,1)} µg/L)</div>
+          <div class="font-bold text-brand-900 text-lg">${fmt(newRnd,1)} mg/day <span class="text-xs font-normal text-slate-500">(raw: ${fmt(newRaw,2)} mg/day)</span></div>
+          <div class="text-slate-700">Suggested Regimen: <strong>${splitStr}</strong></div>
+          <div class="text-[11px] text-slate-500">${cur > phase.max * 1.4 ? '<strong>High Level Alert:</strong> Consider holding 1–2 doses, check SCr/K+/Mg2+/BP &amp; interacting CYP3A4 inhibitors (azoles/macrolides).' : 'Repeat C0 trough in <strong>2–3 days</strong> after dose change (and verify renal function).'}</div>
+        </div>
+        <div class="bg-white p-3 rounded-lg border border-slate-200 text-xs space-y-1">
+          <div class="font-semibold text-slate-700 uppercase tracking-wide">Initial Starting Dose Reference (${fmt(wt,1)} kg)</div>
+          <div class="font-bold text-slate-900">${fmt(initLow,1)}–${fmt(initHigh,1)} mg/day</div>
+          <div class="text-[11px] text-slate-600">${cfg.initNote}</div>
+        </div>`;
+    }
+
+    const IS_CSA_TARGETS = {
+      kidney: {
+        initMgKg: [6, 10],
+        initNote: '6–10 mg/kg/day PO divided BD (start lower 4–8 mg/kg/day if induction/MMF used)',
+        phases: [
+          { id: '0-3m',  label: '0–3 months',  c0: [200, 300, 250], c2: [1200, 1700, 1450] },
+          { id: '3-6m',  label: '3–6 months',  c0: [150, 250, 200], c2: [1000, 1200, 1100] },
+          { id: '6-12m', label: '6–12 months', c0: [100, 200, 150], c2: [800, 1000, 900]  },
+          { id: '>12m',  label: '> 12 months', c0: [75,  150, 110], c2: [600, 800, 700]   }
+        ]
+      },
+      liver: {
+        initMgKg: [6, 10],
+        initNote: '6–10 mg/kg/day PO divided BD (titrate based on renal & hepatic function)',
+        phases: [
+          { id: '0-3m',  label: '0–3 months',  c0: [200, 300, 250], c2: [800, 1000, 900] },
+          { id: '3-12m', label: '3–12 months', c0: [150, 200, 175], c2: [600, 800, 700]  },
+          { id: '>12m',  label: '> 12 months', c0: [100, 150, 125], c2: [500, 600, 550]  }
+        ]
+      },
+      heart: {
+        initMgKg: [4, 8],
+        initNote: '4–8 mg/kg/day PO divided BD (adjust closely for renal preservation)',
+        phases: [
+          { id: '0-3m',  label: '0–3 months',  c0: [250, 350, 300], c2: [1200, 1500, 1350] },
+          { id: '3-12m', label: '3–12 months', c0: [150, 250, 200], c2: [800, 1000, 900]   },
+          { id: '>12m',  label: '> 12 months', c0: [100, 200, 150], c2: [600, 800, 700]    }
+        ]
+      },
+      lung: {
+        initMgKg: [6, 10],
+        initNote: '6–10 mg/kg/day PO divided BD',
+        phases: [
+          { id: '0-3m',  label: '0–3 months',  c0: [300, 400, 350], c2: [1200, 1500, 1350] },
+          { id: '3-12m', label: '3–12 months', c0: [200, 300, 250], c2: [800, 1000, 900]   },
+          { id: '>12m',  label: '> 12 months', c0: [150, 250, 200], c2: [600, 800, 700]    }
+        ]
+      },
+      hsct: {
+        initMgKg: [3, 6],
+        initNote: 'IV 2.5–3 mg/kg/day divided BD or PO 6–12 mg/kg/day divided BD (IV:PO ≈ 1:2 to 1:3)',
+        phases: [
+          { id: 'gvhd',  label: 'GVHD Prophylaxis', c0: [150, 300, 225], c2: [800, 1000, 900] }
+        ]
+      },
+      autoimmune: {
+        initMgKg: [2.5, 5],
+        initNote: '2.5–5 mg/kg/day PO divided BD (e.g. nephrotic syndrome, aplastic anemia, severe psoriasis)',
+        phases: [
+          { id: 'maint', label: 'Maintenance', c0: [100, 200, 150], c2: [600, 800, 700] }
+        ]
+      }
+    };
+
+    function onISCsAOrganChange() {
+      const organ = document.getElementById('is-csa-organ')?.value || 'kidney';
+      const phaseEl = document.getElementById('is-csa-phase');
+      if (!phaseEl || !IS_CSA_TARGETS[organ]) return;
+      phaseEl.innerHTML = IS_CSA_TARGETS[organ].phases.map(p => `<option value="${p.id}">${p.label}</option>`).join('');
+      onISCsAPhaseChange();
+    }
+
+    function onISCsAPhaseChange() {
+      const organ = document.getElementById('is-csa-organ')?.value || 'kidney';
+      const phaseId = document.getElementById('is-csa-phase')?.value;
+      const param = document.getElementById('is-csa-param')?.value || 'c0';
+      const p = IS_CSA_TARGETS[organ]?.phases.find(x => x.id === phaseId) || IS_CSA_TARGETS[organ].phases[0];
+      if (p) {
+        const range = p[param];
+        document.getElementById('is-csa-des').value = range[2];
+      }
+      calcISCsA();
+    }
+
+    function calcISCsA() {
+      const out = document.getElementById('is-csa-out');
+      if (!out) return;
+      const organ = document.getElementById('is-csa-organ')?.value || 'kidney';
+      const phaseId = document.getElementById('is-csa-phase')?.value;
+      const param = document.getElementById('is-csa-param')?.value || 'c0';
+      const cfg = IS_CSA_TARGETS[organ];
+      const phase = cfg.phases.find(x => x.id === phaseId) || cfg.phases[0];
+      const [minT, maxT] = phase[param];
+      const wt = val('is-csa-wt'), dose = val('is-csa-dose'), cur = val('is-csa-cur'), des = val('is-csa-des');
+
+      const initLow = Math.round((wt * cfg.initMgKg[0]) / 25) * 25;
+      const initHigh = Math.round((wt * cfg.initMgKg[1]) / 25) * 25;
+      const statusBadge = cur < minT ? badge('Subtherapeutic', 'amber') :
+                          cur > maxT ? badge('Supratherapeutic', 'red') :
+                                       badge('Within Organ Target', 'teal');
+      const border = cur > maxT ? 'border-red-300' : cur < minT ? 'border-amber-300' : 'border-brand-200';
+
+      const newRaw = cur > 0 ? dose * (des / cur) : 0;
+      const newRnd = Math.max(25, Math.round(newRaw / 25) * 25);
+      const amDose = Math.ceil(newRnd / 50) * 25;
+      const pmDose = Math.max(0, newRnd - amDose);
+
+      out.innerHTML = `
+        <div class="bg-white p-3 rounded-lg border ${border} text-xs space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-semibold text-slate-700 uppercase">Target ${param.toUpperCase()} (${organ.toUpperCase()} • ${phase.label})</span>
+            ${statusBadge}
+          </div>
+          <div class="font-bold text-slate-900 text-base">${minT}–${maxT} µg/L <span class="text-xs font-normal text-slate-500">(Measured: ${fmt(cur,0)} µg/L)</span></div>
+          <div class="text-[11px] text-slate-500">Other parameter ref: ${param === 'c0' ? `C2 ${phase.c2[0]}–${phase.c2[1]} µg/L` : `C0 ${phase.c0[0]}–${phase.c0[1]} µg/L`}</div>
+        </div>
+        <div class="bg-white p-3 rounded-lg border border-brand-200 text-xs space-y-1.5">
+          <div class="text-brand-700 font-semibold uppercase tracking-wide">Proportional Dose Adjustment (Target ${fmt(des,0)} µg/L)</div>
+          <div class="font-bold text-brand-900 text-lg">${newRnd} mg/day <span class="text-xs font-normal text-slate-500">(raw: ${fmt(newRaw,0)} mg/day)</span></div>
+          <div class="text-slate-700">Suggested BD Split: <strong>${amDose} mg AM / ${pmDose} mg PM</strong></div>
+          <div class="text-[11px] text-slate-500">Repeat ${param.toUpperCase()} in <strong>2–3 days</strong> after adjustment. Monitor SCr, BP, K+, Mg2+, &amp; lipids.</div>
+        </div>
+        <div class="bg-white p-3 rounded-lg border border-slate-200 text-xs space-y-1">
+          <div class="font-semibold text-slate-700 uppercase tracking-wide">Initial Starting Dose Reference (${fmt(wt,1)} kg)</div>
+          <div class="font-bold text-slate-900">${initLow}–${initHigh} mg/day</div>
+          <div class="text-[11px] text-slate-600">${cfg.initNote}</div>
+        </div>`;
+    }
+
+    const IS_MPA_TARGETS = {
+      kidney:     { min: 30, max: 60, mid: 45, stdMMF: '1000 mg BD (with CSA) or 500–750 mg BD (with TAC)', stdMPS: '720 mg BD (with CSA) or 360–540 mg BD (with TAC)' },
+      liver:      { min: 30, max: 60, mid: 45, stdMMF: '1000 mg BD (or 500–1000 mg BD with TAC)',            stdMPS: '720 mg BD (or 360–720 mg BD with TAC)' },
+      heart:      { min: 30, max: 60, mid: 45, stdMMF: '1000–1500 mg BD',                                    stdMPS: '720–1080 mg BD' },
+      autoimmune: { min: 30, max: 45, mid: 37.5, stdMMF: '500–1000 mg BD (up to 1500 mg BD in induction)',   stdMPS: '360–720 mg BD' }
+    };
+
+    function onISMPAOrganChange() {
+      const organ = document.getElementById('is-mpa-organ')?.value || 'kidney';
+      const cfg = IS_MPA_TARGETS[organ];
+      if (cfg) document.getElementById('is-mpa-des').value = cfg.mid;
+      calcISMPA();
+    }
+
+    function onISMPAFormChange() {
+      const form = document.getElementById('is-mpa-form')?.value || 'mmf';
+      document.getElementById('is-mpa-dose').value = form === 'mmf' ? 500 : 360;
+      calcISMPA();
+    }
+
+    function toggleISMPAMode() {
+      const mode = document.getElementById('is-mpa-mode')?.value || 'lss';
+      document.getElementById('is-mpa-lss-wrap')?.classList.toggle('hidden', mode !== 'lss');
+      document.getElementById('is-mpa-direct-wrap')?.classList.toggle('hidden', mode !== 'direct');
+      calcISMPA();
+    }
+
+    function calcISMPA() {
+      const out = document.getElementById('is-mpa-out');
+      if (!out) return;
+      const organ = document.getElementById('is-mpa-organ')?.value || 'kidney';
+      const cni = document.getElementById('is-mpa-cni')?.value || 'tac';
+      const form = document.getElementById('is-mpa-form')?.value || 'mmf';
+      const mode = document.getElementById('is-mpa-mode')?.value || 'lss';
+      const dose = val('is-mpa-dose');
+      const des = val('is-mpa-des');
+      const cfg = IS_MPA_TARGETS[organ];
+
+      let auc = 0, lssNote = '';
+      if (mode === 'lss') {
+        const c0 = val('is-mpa-c0'), c05 = val('is-mpa-c05'), c2 = val('is-mpa-c2');
+        if (cni === 'tac') {
+          auc = 7.75 + 6.49 * c0 + 0.76 * c05 + 2.43 * c2;
+          lssNote = 'Pawinski LSS (MMF + TAC): 7.75 + 6.49·C0 + 0.76·C0.5 + 2.43·C2';
+        } else {
+          auc = 9.02 + 3.77 * c0 + 1.33 * c05 + 1.68 * c2;
+          lssNote = 'Pawinski LSS (MMF + CSA): 9.02 + 3.77·C0 + 1.33·C0.5 + 1.68·C2';
+        }
+      } else {
+        auc = val('is-mpa-auc');
+        lssNote = 'Direct measured AUC0-12h';
+      }
+
+      const statusBadge = auc < cfg.min ? badge('Subtherapeutic AUC', 'amber') :
+                          auc > cfg.max ? badge('Supratherapeutic AUC', 'red') :
+                                          badge('Within Target AUC', 'teal');
+      const border = auc > cfg.max ? 'border-red-300' : auc < cfg.min ? 'border-amber-300' : 'border-brand-200';
+      const step = form === 'mmf' ? 250 : 180;
+      const newRaw = auc > 0 ? dose * (des / auc) : 0;
+      const newRnd = Math.max(step, Math.round(newRaw / step) * step);
+      const eqDose = form === 'mmf' ? `${Math.round((newRnd / 250) * 180)} mg BD EC-MPS` : `${Math.round((newRnd / 180) * 250)} mg BD MMF`;
+      const refC0 = cni === 'csa' ? '1.0–3.5 mg/L' : '1.9–4.0 mg/L';
+
+      out.innerHTML = `
+        <div class="bg-white p-3 rounded-lg border ${border} text-xs space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-semibold text-slate-700 uppercase">Estimated MPA AUC0-12h</span>
+            ${statusBadge}
+          </div>
+          <div class="font-bold text-slate-900 text-lg">${fmt(auc,1)} mg·hr/L <span class="text-xs font-normal text-slate-500">(Target: ${cfg.min}–${cfg.max} mg·hr/L)</span></div>
+          <div class="text-[11px] text-slate-500">${lssNote}</div>
+          <div class="text-[11px] text-slate-600">Reference trough C0 (${cni.toUpperCase()}): <strong>${refC0}</strong></div>
+        </div>
+        <div class="bg-white p-3 rounded-lg border border-brand-200 text-xs space-y-1.5">
+          <div class="text-brand-700 font-semibold uppercase tracking-wide">Recommended Dose Adjustment (${form.toUpperCase()})</div>
+          <div class="font-bold text-brand-900 text-lg">${newRnd} mg BD <span class="text-xs font-normal text-slate-500">(TDD: ${newRnd * 2} mg/day; raw: ${fmt(newRaw,0)} mg BD)</span></div>
+          <div class="text-slate-600">Equivalent switch: <strong>${eqDose}</strong></div>
+          <div class="text-[11px] text-slate-500">${auc > cfg.max ? 'Monitor FBC (leukopenia/anemia) &amp; GI tolerance closely.' : 'Recheck AUC0-12h 5–7 days after dose change or if switching between CSA and TAC.'}</div>
+        </div>
+        <div class="bg-white p-3 rounded-lg border border-slate-200 text-xs space-y-1">
+          <div class="font-semibold text-slate-700 uppercase tracking-wide">Standard Starting Dose (${organ.toUpperCase()})</div>
+          <div class="text-slate-700"><strong>${form === 'mmf' ? cfg.stdMMF : cfg.stdMPS}</strong></div>
+        </div>`;
+    }
+
+    const IS_SRL_TARGETS = {
+      kidney_cni:  { min: 4,  max: 12, mid: 8,  init: 'LD 6 mg PO ×1, then MD 2 mg OD (take 4 hr after CSA)' },
+      kidney_free: { min: 8,  max: 15, mid: 11, init: 'LD 6–15 mg PO ×1, then MD 2–5 mg OD (aim 10–15 early, 8–12 maint)' },
+      liver:       { min: 4,  max: 10, mid: 7,  init: 'MD 1–2 mg OD (initiate ≥30 days post-Tx; avoid early HAT risk)' },
+      heart_cni:   { min: 4,  max: 8,  mid: 6,  init: 'MD 1–2 mg OD (CNI-free CAV target: 8–12 µg/L)' },
+      hsct:        { min: 3,  max: 12, mid: 7.5, init: 'LD 6–12 mg PO ×1, then MD 2–4 mg OD' }
+    };
+
+    function onISSrlOrganChange() {
+      const key = document.getElementById('is-srl-organ')?.value || 'kidney_cni';
+      if (IS_SRL_TARGETS[key]) document.getElementById('is-srl-des').value = IS_SRL_TARGETS[key].mid;
+      calcISSrl();
+    }
+
+    function calcISSrl() {
+      const out = document.getElementById('is-srl-out');
+      if (!out) return;
+      const key = document.getElementById('is-srl-organ')?.value || 'kidney_cni';
+      const cfg = IS_SRL_TARGETS[key];
+      const dose = val('is-srl-dose'), cur = val('is-srl-cur'), des = val('is-srl-des');
+      const statusBadge = cur < cfg.min ? badge('Subtherapeutic', 'amber') :
+                          cur > cfg.max ? badge('Supratherapeutic', 'red') :
+                                          badge('Within Organ Target', 'teal');
+      const border = cur > cfg.max ? 'border-red-300' : cur < cfg.min ? 'border-amber-300' : 'border-brand-200';
+      const newRaw = cur > 0 ? dose * (des / cur) : 0;
+      const newRnd = Math.max(0.5, Math.round(newRaw * 2) / 2);
+
+      out.innerHTML = `
+        <div class="bg-white p-3 rounded-lg border ${border} text-xs space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-semibold text-slate-700 uppercase">Target Sirolimus C0</span>
+            ${statusBadge}
+          </div>
+          <div class="font-bold text-slate-900 text-base">${cfg.min}–${cfg.max} µg/L <span class="text-xs font-normal text-slate-500">(Measured: ${fmt(cur,1)} µg/L)</span></div>
+        </div>
+        <div class="bg-white p-3 rounded-lg border border-brand-200 text-xs space-y-1.5">
+          <div class="text-brand-700 font-semibold uppercase tracking-wide">Proportional New Maintenance Dose</div>
+          <div class="font-bold text-brand-900 text-lg">${fmt(newRnd,1)} mg OD <span class="text-xs font-normal text-slate-500">(raw: ${fmt(newRaw,2)} mg/day)</span></div>
+          <div class="text-[11px] text-slate-500">${cur > cfg.max ? 'Consider holding 1–2 days (t½ ~62 hr) before resuming lower dose. Monitor lipids, FBC, proteinuria, &amp; mouth ulcers.' : 'Wait <strong>7–14 days</strong> (or 5–7 days if LD given) to reach steady state before repeating C0.'}</div>
+        </div>
+        <div class="bg-white p-3 rounded-lg border border-slate-200 text-xs space-y-1">
+          <div class="font-semibold text-slate-700 uppercase tracking-wide">Standard Starting Regimen</div>
+          <div class="text-slate-700">${cfg.init}</div>
+        </div>`;
+    }
+
+    const IS_EVR_TARGETS = {
+      kidney_cni:  { min: 3, max: 8,  mid: 5.5, init: '0.75 mg BD (with reduced-dose Tacrolimus or Cyclosporine)' },
+      kidney_free: { min: 6, max: 10, mid: 8.0, init: '1.0–1.5 mg BD (CNI-free regimen; monitor proteinuria & lipids)' },
+      liver:       { min: 3, max: 8,  mid: 5.5, init: '1.0 mg BD starting ≥30 days post-transplant (with reduced Tacrolimus)' },
+      heart:       { min: 3, max: 8,  mid: 5.5, init: '0.75 mg BD (with reduced-dose CNI)' }
+    };
+
+    function onISEvrOrganChange() {
+      const key = document.getElementById('is-evr-organ')?.value || 'kidney_cni';
+      if (IS_EVR_TARGETS[key]) document.getElementById('is-evr-des').value = IS_EVR_TARGETS[key].mid;
+      calcISEvr();
+    }
+
+    function calcISEvr() {
+      const out = document.getElementById('is-evr-out');
+      if (!out) return;
+      const key = document.getElementById('is-evr-organ')?.value || 'kidney_cni';
+      const cfg = IS_EVR_TARGETS[key];
+      const dose = val('is-evr-dose'), cur = val('is-evr-cur'), des = val('is-evr-des');
+      const statusBadge = cur < cfg.min ? badge('Subtherapeutic', 'amber') :
+                          cur > cfg.max ? badge('Supratherapeutic', 'red') :
+                                          badge('Within Organ Target', 'teal');
+      const border = cur > cfg.max ? 'border-red-300' : cur < cfg.min ? 'border-amber-300' : 'border-brand-200';
+      const newRaw = cur > 0 ? dose * (des / cur) : 0;
+      const newRnd = Math.max(0.25, Math.round(newRaw * 4) / 4);
+
+      out.innerHTML = `
+        <div class="bg-white p-3 rounded-lg border ${border} text-xs space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-semibold text-slate-700 uppercase">Target Everolimus C0</span>
+            ${statusBadge}
+          </div>
+          <div class="font-bold text-slate-900 text-base">${cfg.min}–${cfg.max} µg/L <span class="text-xs font-normal text-slate-500">(Measured: ${fmt(cur,1)} µg/L)</span></div>
+        </div>
+        <div class="bg-white p-3 rounded-lg border border-brand-200 text-xs space-y-1.5">
+          <div class="text-brand-700 font-semibold uppercase tracking-wide">Proportional New Maintenance Dose</div>
+          <div class="font-bold text-brand-900 text-lg">${fmt(newRnd,2)} mg BD <span class="text-xs font-normal text-slate-500">(TDD: ${fmt(newRnd * 2, 2)} mg/day; raw: ${fmt(newRaw,2)} mg BD)</span></div>
+          <div class="text-[11px] text-slate-500">Repeat C0 trough in <strong>4–5 days</strong> after dose change. Monitor FBC, lipids, proteinuria, &amp; stomatitis/pneumonitis.</div>
+        </div>
+        <div class="bg-white p-3 rounded-lg border border-slate-200 text-xs space-y-1">
+          <div class="font-semibold text-slate-700 uppercase tracking-wide">Standard Starting Regimen</div>
+          <div class="text-slate-700">${cfg.init}</div>
+        </div>`;
+    }
+
     // ---------- DRUG, GENE & FOOD INTERACTIONS DATA ----------
     const INTERACTIONS = [
       {
@@ -3020,6 +3515,11 @@
       calcAntSal();
       calcAntVPA();
       onWithholdDrugChange();
+      onISTacOrganChange();
+      onISCsAOrganChange();
+      onISMPAOrganChange();
+      onISSrlOrganChange();
+      onISEvrOrganChange();
     });
   </script>
 </body>
